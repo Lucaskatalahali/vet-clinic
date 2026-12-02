@@ -29,3 +29,52 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+:root {
+    --clinic-primary: #2E4A62;
+    --clinic-secondary: #1FA39A;
+    --clinic-action: #F2B84B;
+    --clinic-background: #F7FBFA;
+}
+
+.registration-page {
+    background-color: var(--clinic-background);
+}
+
+.registration-card {
+    border-top: 4px solid var(--clinic-secondary);
+}
+
+.registration-title,
+.registration-link {
+    color: var(--clinic-primary);
+}
+
+.registration-card .form-label {
+    font-weight: 600;
+}
+
+.registration-card .form-control:focus {
+    border-color: var(--clinic-primary);
+    box-shadow: 0 0 0 0.2rem rgb(31 163 154 / 20%);
+}
+
+.registration-card .registration-submit {
+    color: #fff;
+    background-color: var(--clinic-primary);
+    border-color: var(--clinic-primary);
+    font-weight: 600;
+}
+
+    .registration-card .registration-submit:hover,
+    .registration-card .registration-submit:focus-visible {
+        color: #fff;
+        background-color: #233b50;
+        border-color: #233b50;
+    }
+
+    .registration-card .registration-submit:focus-visible,
+    .registration-link:focus-visible {
+        outline: 2px solid var(--clinic-primary);
+        outline-offset: 3px;
+    }

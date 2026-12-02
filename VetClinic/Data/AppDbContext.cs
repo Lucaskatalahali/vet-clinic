@@ -77,7 +77,7 @@ namespace VetClinic.Data
                 });
             });
 
-            // Specie configurations
+            // Species configurations
             builder.Entity<Species>(entity =>
             {
                 entity.Property(s => s.Name).HasMaxLength(100);

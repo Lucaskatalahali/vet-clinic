@@ -1,0 +1,65 @@
+﻿@model IEnumerable<VetClinic.Models.Species>
+
+@{
+    ViewData["Title"] = "Species";
+}
+
+<section class="mx-auto py-3" style="max-width: 48rem;" aria-labelledby="species-title">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <h1 id="species-title" class="h2 mb-0" style="color: var(--clinic-primary);">
+            Species
+        </h1>
+
+        <a asp-controller="Species"
+           asp-action="Create"
+           class="btn btn-primary"
+           style="--bs-btn-bg: var(--clinic-primary);
+            --bs-btn-border-color: var(--clinic-primary);
+            --bs-btn-hover-bg: #233b50;
+            --bs-btn-hover-border-color: #233b50;">
+            Add species
+        </a>
+    </div>
+
+    @if (Model.Any())
+    {
+        <table class="table align-middle">
+            <caption class="visually-hidden">Species and their current status</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col" class="text-end">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var species in Model)
+                {
+                    <tr>
+                        <th scope="row" class="fw-normal">
+                            <a asp-action="Edit" asp-route-id="@species.Id" style="color: var(--clinic-primary);">
+                                @species.Name
+                            </a>
+                        </th>
+                        <td class="text-end">
+                            @if (species.IsActive)
+                            {
+                                <span class="badge rounded-pill"
+                                      style="background-color: var(--clinic-secondary); color: #102a29;">
+                                    Active
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge rounded-pill bg-secondary">Inactive</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p class="text-muted mb-0">No species have been added yet.</p>
+    }
+</section>

@@ -1,0 +1,45 @@
+﻿@model VetClinic.ViewModels.SpeciesCreateViewModel
+
+@{
+    ViewData["Title"] = "Add species";
+}
+
+<section class="mx-auto py-3" style="max-width: 48rem;" aria-labelledby="create-species-title">
+    <h1 id="create-species-title" class="h2 mb-4" style="color: var(--clinic-primary);">
+        Add species
+    </h1>
+
+    <form asp-controller="Species" asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger"
+             role="alert"></div>
+
+        <div class="mb-3" style="max-width: 28rem;">
+            <label asp-for="Name" class="form-label fw-semibold">Species name</label>
+            <input asp-for="Name"
+                   class="form-control"
+                   maxlength="100"
+                   aria-describedby="species-name-error" />
+            <span asp-validation-for="Name"
+                  id="species-name-error"
+                  class="text-danger small"></span>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+            <button type="submit"
+                    class="btn btn-primary"
+                    style="--bs-btn-bg: var(--clinic-primary);
+                --bs-btn-border-color: var(--clinic-primary);
+                --bs-btn-hover-bg: #233b50;
+                --bs-btn-hover-border-color: #233b50;">
+                Save species
+            </button>
+
+            <a asp-action="Index" style="color: var(--clinic-primary);">Cancel</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
