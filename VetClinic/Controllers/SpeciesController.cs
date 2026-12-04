@@ -5,6 +5,7 @@ using VetClinic.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using Npgsql;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace VetClinic.Controllers
 {
@@ -90,38 +91,25 @@ namespace VetClinic.Controllers
             return View(model);
         }
 
-        //Post: Species/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit([FromRoute] int id, SpeciesEditViewModel model)
         {
-            if(!ModelState.IsValid)
-            {
-                return View(model);
-            }
-
             var species = await _dbContext.Species.FindAsync(id);
 
-            if(species is null)
+            if (species is null)
             {
                 return NotFound();
             }
 
-            species.Name = model.Name.Trim();
-            species.IsActive = model.IsActive;
-
-            try
+            if (!ModelState.IsValid)
             {
-                await _dbContext.SaveChangesAsync();
-            }
-            catch (DbUpdateException ex) when (
-                ex.InnerException is PostgresException pg &&
-                pg.SqlState == PostgresErrorCodes.UniqueViolation &&
-                pg.ConstraintName == "IX_Species_Name")
-            {
-                ModelState.AddModelError(nameof(model.Name), "This species already exists.");
+                model.Name = species.Name;
                 return View(model);
             }
+
+            species.IsActive = model.IsActive;
+            await _dbContext.SaveChangesAsync();
 
             return RedirectToAction(nameof(Index));
         }

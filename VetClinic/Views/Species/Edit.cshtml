@@ -10,23 +10,23 @@
         Edit species
     </h1>
 
+    <dl class="mb-3">
+        <dt>Species name</dt>
+        <dd>@Model.Name</dd>
+    </dl>
+
     <form asp-action="Edit" asp-route-id="@speciesId" method="post">
         <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
 
-        <div class="mb-3" style="max-width: 28rem;">
-            <label asp-for="Name" class="form-label fw-semibold">Species name</label>
-            <input asp-for="Name"
-                   class="form-control"
-                   maxlength="100"
-                   aria-describedby="species-name-error" />
-            <span asp-validation-for="Name"
-                  id="species-name-error"
-                  class="text-danger small"></span>
-        </div>
-
         <div class="form-check mb-4">
-            <input asp-for="IsActive" class="form-check-input" />
+            <input asp-for="IsActive"
+                   class="form-check-input"
+                   aria-describedby="species-status-help" />
             <label asp-for="IsActive" class="form-check-label">Active</label>
+            <div id="species-status-help" class="form-text">
+                Active species can be selected when registering a pet.
+            </div>
+            <span asp-validation-for="IsActive" class="text-danger small"></span>
         </div>
 
         <div class="d-flex align-items-center gap-3">
@@ -43,7 +43,3 @@
         </div>
     </form>
 </section>
-
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-}
