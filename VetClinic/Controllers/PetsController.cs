@@ -33,6 +33,65 @@ namespace VetClinic.Controllers
                 .ToListAsync();
         }
 
+        // GET: Pets
+        [Authorize(Roles = "Owner")]
+        public async Task<IActionResult> Index()
+        {
+            var ownerId = _userManager.GetUserId(User);
+
+            if(ownerId is null)
+            {
+                return Challenge();
+            }
+
+            var pets = await _dbContext.Pets
+                .Where(p => p.OwnerId == ownerId && p.ArchivedAt == null)
+                .OrderBy(p => p.Name)
+                .ThenBy(p => p.Id)
+                .Select(p => new PetListItemViewModel
+                {
+                    Id = p.Id,
+                    Name = p.Name,
+                    SpeciesName = p.Species.Name,
+                    Breed = p.Breed
+                })
+                .ToListAsync();
+
+            return View(pets);
+        }
+
+        // GET: Pets/Details/5
+        [HttpGet]
+        [Authorize(Roles = "Owner")]
+        public async Task<IActionResult> Details([FromRoute] int id)
+        {
+            var ownerId = _userManager.GetUserId(User);
+
+            if(ownerId is null)
+            {
+                return Challenge();
+            }
+
+            // Only show active pets belonging to the signed-in owner.
+            var pet = await _dbContext.Pets
+                .Where(p => p.Id == id && p.OwnerId == ownerId && p.ArchivedAt == null)
+                .Select(p => new PetDetailsViewModel
+                {
+                    Id = p.Id,
+                    Name = p.Name,
+                    SpeciesName = p.Species.Name,
+                    Breed = p.Breed,
+                    BirthDate = p.BirthDate,
+                    WeightKg = p.WeightKg
+                }).SingleOrDefaultAsync();
+
+            if(pet is null)
+            {
+                return NotFound();  
+            }
+            return View(pet);
+        }
+
         [HttpGet]
         [Authorize(Roles = "Owner")]
         public async Task<IActionResult> Create()

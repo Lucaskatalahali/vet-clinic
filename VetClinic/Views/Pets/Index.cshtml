@@ -1,0 +1,60 @@
+﻿@model IReadOnlyList<PetListItemViewModel>
+
+@{
+    ViewData["Title"] = "My pets";
+}
+
+<section class="mx-auto py-3" style="max-width: 48rem;" aria-labelledby="my-pets-title">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <h1 id="my-pets-title" class="h2 mb-0" style="color: var(--clinic-primary);">
+            My pets
+        </h1>
+
+        <a asp-action="Create"
+           class="btn btn-primary"
+           style="--bs-btn-bg: var(--clinic-primary);
+            --bs-btn-border-color: var(--clinic-primary);
+            --bs-btn-hover-bg: #233b50;
+            --bs-btn-hover-border-color: #233b50;">
+            Register a pet
+        </a>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <p class="text-muted">You haven't registered any pets yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <caption class="visually-hidden">My registered pets</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Pet name</th>
+                        <th scope="col">Species</th>
+                        <th scope="col">Breed</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var pet in Model)
+                    {
+                        <tr>
+                            <td>@pet.Name</td>
+                            <td>@pet.SpeciesName</td>
+                            <td>@pet.Breed</td>
+                            <td>
+                                <a asp-action="Details"
+                                   asp-route-id="@pet.Id"
+                                   class="btn btn-outline-secondary btn-sm">
+                                    Details
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

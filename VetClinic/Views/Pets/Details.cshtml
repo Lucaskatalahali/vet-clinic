@@ -1,0 +1,33 @@
+﻿@model PetDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="container py-4">
+    <a asp-action="Index" class="link-secondary">
+        &larr; Back to my pets
+    </a>
+
+    <h1 class="h3 mt-3 mb-4" style="color: #2E4A62;">
+        @Model.Name
+    </h1>
+
+    <dl class="row gy-2 mb-0">
+        <dt class="col-sm-3 col-lg-2">Species</dt>
+        <dd class="col-sm-9 col-lg-10">@Model.SpeciesName</dd>
+
+        <dt class="col-sm-3 col-lg-2">Breed</dt>
+        <dd class="col-sm-9 col-lg-10">
+            @(string.IsNullOrWhiteSpace(Model.Breed) ? "Not specified" : Model.Breed)
+        </dd>
+
+        <dt class="col-sm-3 col-lg-2">Date of birth</dt>
+        <dd class="col-sm-9 col-lg-10">
+            @Model.BirthDate.ToString("dd MMM yyyy", System.Globalization.CultureInfo.InvariantCulture)
+        </dd>
+
+        <dt class="col-sm-3 col-lg-2">Weight</dt>
+        <dd class="col-sm-9 col-lg-10">@Model.WeightKg kg</dd>
+    </dl>
+</div>
