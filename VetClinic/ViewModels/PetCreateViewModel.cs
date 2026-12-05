@@ -7,7 +7,7 @@ namespace VetClinic.ViewModels
     {
         [Required(ErrorMessage = "Name is required")]
         [MaxLength(100, ErrorMessage = "Pet's Name cannot be longer than 100 characters")]
-        [Display(Name = "Pet's Name")]
+        [Display(Name = "Pet Name")]
         public string Name { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Species is required")]

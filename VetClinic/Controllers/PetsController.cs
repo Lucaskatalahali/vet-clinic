@@ -2,35 +2,32 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
-using VetClinic.Data;
 using VetClinic.Models;
 using VetClinic.ViewModels;
-
+using VetClinic.Services;
+using VetClinic.Dtos;
 namespace VetClinic.Controllers
 {
     public class PetsController : Controller
     {
-        private readonly AppDbContext _dbContext;
         private readonly UserManager<User> _userManager;
+        private readonly PetService _petService;
 
-        public PetsController(AppDbContext dbContext, UserManager<User> userManager)
+        public PetsController(UserManager<User> userManager, PetService petService)
         {
-            _dbContext = dbContext;
             _userManager = userManager;
+            _petService = petService;
         }
 
-        private Task<List<SelectListItem>> GetActiveSpeciesOptionsAsync()
+        private async Task<List<SelectListItem>> BuildSpeciesOptionsAsync()
         {
-            return _dbContext.Species
-                .Where(s => s.IsActive)
-                .OrderBy(s => s.Name)
-                .Select(s => new SelectListItem
-                {
-                    Value = s.Id.ToString(),
-                    Text = s.Name
-                })
-                .ToListAsync();
+            var species = await _petService.ListActiveSpeciesAsync();
+
+            return species.Select(s => new SelectListItem
+            {
+                Value = s.Id.ToString(),
+                Text = s.Name
+            }).ToList();
         }
 
         // GET: Pets
@@ -44,20 +41,18 @@ namespace VetClinic.Controllers
                 return Challenge();
             }
 
-            var pets = await _dbContext.Pets
-                .Where(p => p.OwnerId == ownerId && p.ArchivedAt == null)
-                .OrderBy(p => p.Name)
-                .ThenBy(p => p.Id)
-                .Select(p => new PetListItemViewModel
+            var pets = await _petService.ListForOwnerAsync(ownerId);
+
+            var model = pets.Select(p => new PetListItemViewModel
                 {
                     Id = p.Id,
                     Name = p.Name,
-                    SpeciesName = p.Species.Name,
+                    SpeciesName = p.SpeciesName,
                     Breed = p.Breed
                 })
-                .ToListAsync();
+                .ToList();
 
-            return View(pets);
+            return View(model);
         }
 
         // GET: Pets/Details/5
@@ -72,24 +67,22 @@ namespace VetClinic.Controllers
                 return Challenge();
             }
 
-            // Only show active pets belonging to the signed-in owner.
-            var pet = await _dbContext.Pets
-                .Where(p => p.Id == id && p.OwnerId == ownerId && p.ArchivedAt == null)
-                .Select(p => new PetDetailsViewModel
-                {
-                    Id = p.Id,
-                    Name = p.Name,
-                    SpeciesName = p.Species.Name,
-                    Breed = p.Breed,
-                    BirthDate = p.BirthDate,
-                    WeightKg = p.WeightKg
-                }).SingleOrDefaultAsync();
+            var petDto = await _petService.GetDetailsAsync(id, ownerId);
 
-            if(pet is null)
+            if (petDto is null)
             {
                 return NotFound();  
             }
-            return View(pet);
+
+            return View(new PetDetailsViewModel
+            {
+                Id = petDto.Id,
+                Name = petDto.Name,
+                SpeciesName = petDto.SpeciesName,
+                Breed = petDto.Breed,
+                BirthDate = petDto.BirthDate,
+                WeightKg = petDto.WeightKg
+            });
         }
 
         [HttpGet]
@@ -98,7 +91,7 @@ namespace VetClinic.Controllers
         {
             var model = new PetCreateViewModel
             {
-                SpeciesOptions = await GetActiveSpeciesOptionsAsync()
+                SpeciesOptions = await BuildSpeciesOptionsAsync()
             };
 
             return View(model);
@@ -110,44 +103,159 @@ namespace VetClinic.Controllers
         public async Task<IActionResult> Create(PetCreateViewModel model)
         {
             var ownerId = _userManager.GetUserId(User);
+
             if (ownerId is null)
             {
                 return Challenge();
             }
 
-            if (model.SpeciesId is int speciesId)
+            if (!ModelState.IsValid)
             {
-                var isActiveSpecies = await _dbContext.Species
-                    .AnyAsync(s => s.Id == speciesId && s.IsActive);
+                model.SpeciesOptions = await BuildSpeciesOptionsAsync();
+                return View(model);
+            }
 
-                if (!isActiveSpecies)
-                {
-                    ModelState.AddModelError(
-                        nameof(model.SpeciesId),
-                        "This species is no longer available. Please select another one.");
-                }
+            var petDto = new CreatePetDto(
+                model.Name,
+                model.SpeciesId!.Value,
+                model.Breed,
+                model.BirthDate!.Value,
+                model.WeightKg!.Value);
+
+            var petId = await _petService.CreateAsync(ownerId, petDto);
+
+            if(petId is null)
+            {
+                ModelState.AddModelError(
+                    nameof(model.SpeciesId),
+                    "This species is no longer available. Please select another one.");
+
+                model.SpeciesOptions = await BuildSpeciesOptionsAsync();
+
+                return View(model);
+            }
+            
+            return RedirectToAction(nameof(Details), new { id = petId.Value });
+        }
+
+        // GET: Pets/Edit/5
+        [HttpGet]
+        [Authorize(Roles = "Owner")]
+        public async Task<IActionResult> Edit([FromRoute] int id)
+        {
+            var ownerId = _userManager.GetUserId(User);
+
+            if(ownerId is null)
+            {
+                return Challenge();
+            }
+            
+            var petDto = await _petService.GetDetailsAsync(id, ownerId);
+
+            if (petDto is null)
+            {
+                return NotFound();
+            }
+
+            return View(new PetEditViewModel
+            {
+                Name = petDto.Name,
+                SpeciesName = petDto.SpeciesName,
+                Breed = petDto.Breed,
+                BirthDate = petDto.BirthDate,
+                WeightKg = petDto.WeightKg
+            });
+        }
+
+        // POST: Pets/Edit/5
+        [HttpPost]
+        [Authorize(Roles = "Owner")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit([FromRoute] int id, PetEditViewModel model)
+        {
+            var ownerId = _userManager.GetUserId(User);
+
+            if(ownerId is null)
+            {
+                return Challenge();
             }
 
             if (!ModelState.IsValid)
             {
-                model.SpeciesOptions = await GetActiveSpeciesOptionsAsync();
+                var pet = await _petService.GetDetailsAsync(id, ownerId);
+
+                if (pet is null)
+                {
+                    return NotFound();
+                }
+
+                model.SpeciesName = pet.SpeciesName;
                 return View(model);
             }
 
-            var pet = new Pet
+            var petDto = new UpdatePetDto(
+                model.Name,
+                model.Breed,
+                model.BirthDate!.Value,
+                model.WeightKg!.Value);
+
+            var updateSucceeded = await _petService.UpdateAsync(id, ownerId, petDto);
+
+            if (!updateSucceeded)
             {
-                Name = model.Name.Trim(),
-                SpeciesId = model.SpeciesId!.Value,
-                Breed = model.Breed?.Trim(),
-                BirthDate = model.BirthDate!.Value,
-                WeightKg = model.WeightKg!.Value,
-                OwnerId = ownerId
-            };
+                return NotFound();
+            }
 
-            _dbContext.Pets.Add(pet);
-            await _dbContext.SaveChangesAsync();
+            return RedirectToAction(nameof(Details), new { id });
+        }
 
-            return RedirectToAction("Index", "Home");
+        [HttpGet]
+        [Authorize(Roles = "Owner")]
+        public async Task<IActionResult> Delete([FromRoute] int id)
+        {
+            var ownerId = _userManager.GetUserId(User);
+
+            if (ownerId is null)
+            {
+                return Challenge();
+            }
+
+            var pet = await _petService.GetRemovalPreviewAsync(id, ownerId);
+
+            if (pet is null)
+            {
+                return NotFound();
+            }
+
+            return View(new PetDeleteViewModel
+            {
+                Id = pet.Id,
+                Name = pet.Name,
+                HasHistory = pet.HasHistory
+            });
+        }
+
+        [HttpPost]
+        [ActionName("Delete")]
+        [Authorize(Roles = "Owner")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed([FromRoute] int id)
+        {
+            var ownerId = _userManager.GetUserId(User);
+
+            if(ownerId is null)
+            {
+                return Challenge();
+            }
+
+            var deleteSucceeded = await _petService.RemoveAsync(id, ownerId);
+
+            if (!deleteSucceeded)
+            {
+                return NotFound();
+            }
+
+            return RedirectToAction(nameof(Index));
         }
     }
 }

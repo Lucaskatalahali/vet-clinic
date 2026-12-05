@@ -1,0 +1,40 @@
+﻿@model PetDeleteViewModel
+
+@{
+    ViewData["Title"] = "Remove pet";
+}
+
+<div class="py-3" style="max-width: 38rem;">
+    <h1 class="h3 mb-3" style="color: #2E4A62;">
+        Remove @Model.Name?
+    </h1>
+
+    @if (Model.HasHistory)
+    {
+        <p>
+            The clinic will archive this pet’s record and keep the clinical history.
+            The record will be removed from your account.
+            Any pending or approved appointments will be cancelled.
+        </p>
+    }
+    else
+    {
+        <p>
+            This pet has no recorded vaccinations or completed appointments.
+            Removing this pet will permanently delete the record and any
+            associated appointments.
+        </p>
+    }
+
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post"
+          class="d-flex flex-wrap gap-2 mt-4">
+        <a asp-action="Details" asp-route-id="@Model.Id"
+           class="btn btn-outline-secondary">
+            Keep @Model.Name
+        </a>
+
+        <button type="submit" class="btn btn-danger">
+            Confirm removal
+        </button>
+    </form>
+</div>

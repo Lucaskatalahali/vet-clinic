@@ -1,0 +1,59 @@
+﻿@model PetEditViewModel
+
+@{
+    ViewData["Title"] = "Edit pet";
+    var petId = ViewContext.RouteData.Values["id"];
+    var today = DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+<div class="py-3" style="max-width: 38rem;">
+    <h1 class="h3 mb-1" style="color: #2E4A62;">Edit pet</h1>
+    <p class="text-body-secondary mb-3">
+        Species: <strong>@Model.SpeciesName</strong>
+    </p>
+
+    <form asp-action="Edit" asp-route-id="@petId" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="row g-3">
+            <div class="col-sm-6">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" maxlength="100" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+            </div>
+
+            <div class="col-sm-6">
+                <label asp-for="Breed" class="form-label">Breed (optional)</label>
+                <input asp-for="Breed" class="form-control" maxlength="100" />
+                <span asp-validation-for="Breed" class="text-danger small"></span>
+            </div>
+
+            <div class="col-sm-6">
+                <label asp-for="BirthDate" class="form-label"></label>
+                <input asp-for="BirthDate" type="date" max="@today" class="form-control" />
+                <span asp-validation-for="BirthDate" class="text-danger small"></span>
+            </div>
+
+            <div class="col-sm-6">
+                <label asp-for="WeightKg" class="form-label"></label>
+                <input asp-for="WeightKg" type="number" step="any" class="form-control" />
+                <span asp-validation-for="WeightKg" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn"
+                    style="background-color: #2E4A62; color: white;">
+                Save changes
+            </button>
+
+            <a asp-action="Details" asp-route-id="@petId" class="btn btn-outline-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
