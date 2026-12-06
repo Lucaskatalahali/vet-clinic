@@ -6,6 +6,7 @@ namespace VetClinic.ViewModels
     {
         [Required(ErrorMessage = "Species is required")]
         [MaxLength(100, ErrorMessage = "Species name cannot be longer than 100 characters")]
+        [Display(Name = "Species name")]
         public string Name { get; set; } = string.Empty;
     }
 }

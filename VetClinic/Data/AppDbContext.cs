@@ -205,8 +205,8 @@ namespace VetClinic.Data
                         "\"Price\" >= 0");
 
                     table.HasCheckConstraint(
-                        "CK_ClinicService_DurationMinutes_Positive",
-                        "\"DurationMinutes\" > 0");
+                        "CK_ClinicService_DurationMinutes_Range",
+                        "\"DurationMinutes\" BETWEEN 1 AND 1440");
                 });
             });
 

@@ -291,6 +291,9 @@ namespace VetClinic.Data.Migrations
                     b.Property<int>("DurationMinutes")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -307,7 +310,7 @@ namespace VetClinic.Data.Migrations
 
                     b.ToTable("ClinicServices", t =>
                         {
-                            t.HasCheckConstraint("CK_ClinicService_DurationMinutes_Positive", "\"DurationMinutes\" > 0");
+                            t.HasCheckConstraint("CK_ClinicService_DurationMinutes_Range", "\"DurationMinutes\" BETWEEN 1 AND 1440");
 
                             t.HasCheckConstraint("CK_ClinicService_Price_NonNegative", "\"Price\" >= 0");
                         });

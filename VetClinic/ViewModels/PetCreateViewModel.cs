@@ -5,9 +5,9 @@ namespace VetClinic.ViewModels
 {
     public class PetCreateViewModel : IValidatableObject
     {
-        [Required(ErrorMessage = "Name is required")]
-        [MaxLength(100, ErrorMessage = "Pet's Name cannot be longer than 100 characters")]
-        [Display(Name = "Pet Name")]
+        [Required(ErrorMessage = "Pet name is required")]
+        [MaxLength(100, ErrorMessage = "Pet name cannot be longer than 100 characters")]
+        [Display(Name = "Pet name")]
         public string Name { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Species is required")]
@@ -19,11 +19,12 @@ namespace VetClinic.ViewModels
         [MaxLength(100, ErrorMessage = "Breed cannot be longer than 100 characters")]
         public string? Breed { get; set; }
 
-        [Required(ErrorMessage = "Pet's birth Date is required")]
+        [Required(ErrorMessage = "Date of birth is required.")]
+        [Display(Name = "Date of birth")]
         public DateOnly? BirthDate { get; set; }
         
-        [Required(ErrorMessage = "Pet's weight is required")]
-        [Display(Name = "Pet's Weight (kg)")]
+        [Required(ErrorMessage = "Weight is required")]
+        [Display(Name = "Weight (kg)")]
         public decimal? WeightKg { get; set; }
 
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)

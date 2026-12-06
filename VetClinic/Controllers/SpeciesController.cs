@@ -26,6 +26,7 @@ namespace VetClinic.Controllers
                 .AsNoTracking()
                 .OrderBy(s => s.Name)
                 .ToListAsync();
+
             return View(speciesList);
         }
 
