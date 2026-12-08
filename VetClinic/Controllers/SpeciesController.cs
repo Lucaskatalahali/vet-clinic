@@ -5,7 +5,6 @@ using VetClinic.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using Npgsql;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace VetClinic.Controllers
 {

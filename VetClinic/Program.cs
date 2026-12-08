@@ -19,6 +19,7 @@ builder.Services.AddDefaultIdentity<User>(options => options.SignIn.RequireConfi
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddScoped<PetService>();
+builder.Services.AddScoped<VeterinarianService>();
 
 var app = builder.Build();
 

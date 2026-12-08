@@ -43,6 +43,9 @@ namespace VetClinic.Data
 
                 entity.HasMany(v => v.ClinicServices)
                     .WithMany();
+
+                entity.Property(v => v.LicenseNumber)
+                    .HasMaxLength(50);
             });
 
             // Pet configurations
