@@ -1,0 +1,41 @@
+﻿@model SpecialtyCreateViewModel
+
+@{
+    ViewData["Title"] = "Edit specialty";
+    var specialtyId = ViewContext.RouteData.Values["id"];
+}
+
+<section class="py-3" style="max-width: 32rem;">
+    <h1 class="h3 fw-semibold mb-4" style="color: #2E4A62;">
+        @ViewData["Title"]
+    </h1>
+
+    <form asp-action="Edit" asp-route-id="@specialtyId?.ToString()" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+        <div class="mb-4">
+            <label asp-for="Name" class="form-label fw-semibold">Specialty name</label>
+            <input asp-for="Name"
+                   class="form-control"
+                   maxlength="100"
+                   aria-describedby="name-error" />
+            <span asp-validation-for="Name"
+                  id="name-error"
+                  class="text-danger small"></span>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit"
+                    class="btn text-white"
+                    style="background-color: #2E4A62;">
+                Save changes
+            </button>
+
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

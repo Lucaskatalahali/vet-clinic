@@ -1,0 +1,24 @@
+﻿@model Specialty
+
+@{
+    ViewData["Title"] = "Delete specialty";
+}
+
+<section class="py-3" style="max-width: 36rem;">
+    <h1 class="h3 fw-semibold mb-3" style="color: #2E4A62;">
+        @ViewData["Title"]
+    </h1>
+
+    <p>
+        Do you want to permanently delete <strong>@Model.Name</strong>?
+    </p>
+
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-danger">Delete specialty</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</section>

@@ -5,7 +5,7 @@ namespace VetClinic.ViewModels
     public class ClinicServiceFormViewModel : IValidatableObject
     {
         [Required(ErrorMessage = "Service name is required.")]
-        [MaxLength(100, ErrorMessage = "Service name cannot be longer than 100 characters.")]
+        [StringLength(100, ErrorMessage = "Service name cannot be longer than 100 characters.")]
         [Display(Name = "Service name")]
         public string Name { get; set; } = string.Empty;
 

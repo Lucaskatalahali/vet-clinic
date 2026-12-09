@@ -6,7 +6,7 @@ namespace VetClinic.ViewModels
     public class PetCreateViewModel : IValidatableObject
     {
         [Required(ErrorMessage = "Pet name is required")]
-        [MaxLength(100, ErrorMessage = "Pet name cannot be longer than 100 characters")]
+        [StringLength(100, ErrorMessage = "Pet name cannot be longer than 100 characters")]
         [Display(Name = "Pet name")]
         public string Name { get; set; } = string.Empty;
 
