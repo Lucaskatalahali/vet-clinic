@@ -46,6 +46,9 @@ namespace VetClinic.Data
 
                 entity.Property(v => v.LicenseNumber)
                     .HasMaxLength(50);
+
+                entity.Property(v => v.IsActive)
+                    .HasDefaultValue(true);
             });
 
             // Pet configurations

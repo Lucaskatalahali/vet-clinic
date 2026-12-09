@@ -1,0 +1,107 @@
+﻿@model VeterinarianDetailsViewModel
+
+@{
+    ViewData["Title"] = $"Veterinarian details - {Model.Name}";
+}
+
+<article class="py-3" style="max-width: 46rem;">
+    <header class="border-bottom pb-3 mb-4">
+        <h1 class="h3 fw-semibold mb-1" style="color: #2E4A62;">
+            @Model.Name
+        </h1>
+        <p class="text-secondary mb-0">Veterinarian profile</p>
+    </header>
+
+    @if (TempData["SuccessMessage"] is string message)
+    {
+        <div class="alert alert-success" role="status">@message</div>
+    }
+
+    <section class="mb-4" aria-labelledby="profile-heading">
+        <h2 id="profile-heading" class="h5 mb-3" style="color: #2E4A62;">
+            Professional details
+        </h2>
+
+        <dl class="row mb-0">
+            <dt class="col-sm-4">License number</dt>
+            <dd class="col-sm-8 text-break">@Model.LicenseNumber</dd>
+
+            <dt class="col-sm-4">Email</dt>
+            <dd class="col-sm-8 text-break">
+                <a href="mailto:@Model.Email">@Model.Email</a>
+            </dd>
+
+            <dt class="col-sm-4">Phone number</dt>
+            <dd class="col-sm-8">
+                @if (string.IsNullOrWhiteSpace(Model.PhoneNumber))
+                {
+                    <span class="text-secondary">Not provided</span>
+                }
+                else
+                {
+                    <a href="tel:@Model.PhoneNumber">@Model.PhoneNumber</a>
+                }
+            </dd>
+            <dt class="col-sm-4">Status</dt>
+            <dd class="col-sm-8">
+                <span class="badge rounded-pill @(Model.IsActive ? "bg-success" : "bg-secondary")">
+                    @(Model.IsActive ? "Active" : "Inactive")
+                </span>
+            </dd>
+        </dl>
+    </section>
+
+    <section class="mb-4" aria-labelledby="specialties-heading">
+        <h2 id="specialties-heading" class="h5 mb-3" style="color: #2E4A62;">
+            Specialties
+        </h2>
+
+        @if (Model.Specialties.Count == 0)
+        {
+            <p class="text-secondary mb-0">No specialties assigned.</p>
+        }
+        else
+        {
+            <ul class="d-flex flex-wrap gap-2 list-unstyled mb-0">
+                @foreach (var specialty in Model.Specialties)
+                {
+                    <li class="border rounded-pill px-3 py-1"
+                        style="background-color: #F7FBFA; color: #2E4A62;">
+                        @specialty.Name
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section aria-labelledby="services-heading">
+        <h2 id="services-heading" class="h5 mb-3" style="color: #2E4A62;">
+            Clinic services
+        </h2>
+
+        @if (Model.ClinicServices.Count == 0)
+        {
+            <p class="text-secondary mb-0">No clinic services assigned.</p>
+        }
+        else
+        {
+            <ul class="list-group">
+                @foreach (var service in Model.ClinicServices)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
+                        <span>@service.Name</span>
+
+                        @if (service.IsActive)
+                        {
+                            <span class="badge rounded-pill bg-success">Active</span>
+                        }
+                        else
+                        {
+                            <span class="badge rounded-pill bg-secondary">Inactive</span>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</article>

@@ -1,0 +1,114 @@
+﻿@model VeterinarianEditViewModel
+
+@{
+    ViewData["Title"] = "Edit veterinarian";
+    var veterinarianId = ViewContext.RouteData.Values["id"]?.ToString();
+}
+
+<div class="py-3" style="max-width: 46rem;">
+    <h1 class="h3 fw-semibold mb-4" style="color: #2E4A62;">
+        @ViewData["Title"]
+    </h1>
+
+    <form asp-action="Edit" asp-route-id="@veterinarianId" method="post">
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger"
+             role="alert"></div>
+
+        <div class="row g-3">
+            <div class="col-12">
+                <label asp-for="Name" class="form-label fw-semibold"></label>
+                <input asp-for="Name"
+                       class="form-control"
+                       maxlength="100"
+                       aria-describedby="name-error" />
+                <span asp-validation-for="Name"
+                      id="name-error"
+                      class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="LicenseNumber" class="form-label fw-semibold"></label>
+                <input asp-for="LicenseNumber"
+                       class="form-control"
+                       maxlength="50"
+                       aria-describedby="license-error" />
+                <span asp-validation-for="LicenseNumber"
+                      id="license-error"
+                      class="text-danger small"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="PhoneNumber" class="form-label fw-semibold"></label>
+                <input asp-for="PhoneNumber"
+                       type="tel"
+                       class="form-control"
+                       aria-describedby="phone-error" />
+                <span asp-validation-for="PhoneNumber"
+                      id="phone-error"
+                      class="text-danger small"></span>
+            </div>
+        </div>
+
+        <fieldset class="mt-4">
+            <legend class="h5 mb-1" style="color: #2E4A62;">
+                Specialties and services
+            </legend>
+
+            <p id="selection-help" class="small text-secondary mb-3">
+                Select at least one clinic service. Hold Ctrl (Windows) or Command (Mac)
+                while clicking to add or remove individual selections.
+            </p>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="SelectedSpecialtyIds"
+                           class="form-label fw-semibold"></label>
+                    <select asp-for="SelectedSpecialtyIds"
+                            asp-items="Model.SpecialtyOptions"
+                            class="form-select"
+                            multiple
+                            size="5"
+                            aria-describedby="selection-help specialties-error">
+                    </select>
+                    <span asp-validation-for="SelectedSpecialtyIds"
+                          id="specialties-error"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="SelectedClinicServiceIds"
+                           class="form-label fw-semibold"></label>
+                    <select asp-for="SelectedClinicServiceIds"
+                            asp-items="Model.ClinicServiceOptions"
+                            class="form-select"
+                            multiple
+                            size="5"
+                            aria-describedby="selection-help services-error">
+                    </select>
+                    <span asp-validation-for="SelectedClinicServiceIds"
+                          id="services-error"
+                          class="text-danger small"></span>
+                </div>
+            </div>
+        </fieldset>
+
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            <button type="submit"
+                    class="btn px-3 text-white"
+                    style="background-color: #2E4A62;">
+                Save changes
+            </button>
+
+            <a asp-action="Details"
+               asp-route-id="@veterinarianId"
+               class="btn btn-outline-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

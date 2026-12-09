@@ -7,5 +7,6 @@
         public string LicenseNumber { get; set; } = string.Empty; //Unique professional identifier
         public ICollection<Specialty> Specialties { get; set; } = [];
         public ICollection<ClinicService> ClinicServices { get; set; } = [];
+        public bool IsActive { get; set; } = true;
     }
 }

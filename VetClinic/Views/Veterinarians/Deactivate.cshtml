@@ -1,0 +1,42 @@
+﻿@model VeterinarianListItemViewModel
+
+@{
+    ViewData["Title"] = "Deactivate veterinarian";
+}
+
+<section class="py-3" style="max-width: 40rem;">
+    <h1 class="h3 fw-semibold mb-3" style="color: #2E4A62;">
+        Deactivate veterinarian
+    </h1>
+
+    <p>
+        Do you want to deactivate the profile of
+        <strong>@Model.Name</strong>?
+    </p>
+
+    <dl class="row mb-3">
+        <dt class="col-sm-4">License number</dt>
+        <dd class="col-sm-8 text-break">@Model.LicenseNumber</dd>
+    </dl>
+
+    <p class="text-secondary">
+        Appointment history will be preserved. Any pending or approved
+        appointments must be reassigned or cancelled before deactivation.
+    </p>
+
+    <form asp-action="Deactivate" asp-route-id="@Model.Id" method="post">
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger"
+             role="alert"></div>
+
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            <button type="submit" class="btn btn-danger">
+                Deactivate veterinarian
+            </button>
+
+            <a asp-action="List" class="btn btn-outline-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+</section>

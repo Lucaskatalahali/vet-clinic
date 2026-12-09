@@ -1,0 +1,93 @@
+﻿@model IReadOnlyList<VeterinarianListItemViewModel>
+
+@{
+    ViewData["Title"] = "Veterinarians";
+}
+
+<section class="py-3" aria-labelledby="veterinarians-heading">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <h1 id="veterinarians-heading" class="h3 fw-semibold mb-0" style="color: #2E4A62;">
+            Veterinarians
+        </h1>
+
+        <a asp-action="Create"
+           class="btn text-white"
+           style="background-color: #2E4A62;">
+            Register veterinarian
+        </a>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <p class="text-secondary">No veterinarians have been registered yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle"
+                   aria-labelledby="veterinarians-heading">
+                <thead>
+                    <tr>
+                        <th scope="col">Full name</th>
+                        <th scope="col">License number</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var veterinarian in Model)
+                    {
+                        <tr>
+                            <th scope="row" class="fw-semibold">@veterinarian.Name</th>
+                            <td>@veterinarian.LicenseNumber</td>
+                            <td>
+                                <span class="badge rounded-pill @(veterinarian.IsActive ? "bg-success" : "bg-secondary")">
+                                    @(veterinarian.IsActive ? "Active" : "Inactive")
+                                </span>
+                            </td>
+                            <td>
+                                <div class="d-flex flex-wrap justify-content-end gap-2">
+                                    <a asp-action="Details"
+                                       asp-route-id="@veterinarian.Id"
+                                       class="btn btn-outline-secondary btn-sm"
+                                       aria-label="View details for @veterinarian.Name">
+                                        Details
+                                    </a>
+
+                                    <a asp-action="Edit"
+                                       asp-route-id="@veterinarian.Id"
+                                       class="btn btn-outline-primary btn-sm"
+                                       aria-label="Edit @veterinarian.Name">
+                                        Edit
+                                    </a>
+                                    @if (veterinarian.IsActive)
+                                    {
+                                        <a asp-action="Deactivate"
+                                           asp-route-id="@veterinarian.Id"
+                                           class="btn btn-outline-danger btn-sm"
+                                           aria-label="Deactivate @veterinarian.Name">
+                                            Deactivate
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <form asp-action="Reactivate"
+                                              asp-route-id="@veterinarian.Id"
+                                              method="post"
+                                              class="m-0">
+                                            <button type="submit"
+                                                    class="btn btn-outline-success btn-sm"
+                                                    aria-label="Reactivate @veterinarian.Name">
+                                                Reactivate
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

@@ -9,13 +9,6 @@
         @ViewData["Title"]
     </h1>
 
-    @if (TempData["SuccessMessage"] is string message)
-    {
-        <div class="alert alert-success" role="status">
-            @message
-        </div>
-    }
-
     <form asp-action="Create" method="post">
         <div asp-validation-summary="ModelOnly"
              class="text-danger"
