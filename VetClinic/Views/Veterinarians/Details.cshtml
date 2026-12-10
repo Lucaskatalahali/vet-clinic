@@ -10,6 +10,18 @@
             @Model.Name
         </h1>
         <p class="text-secondary mb-0">Veterinarian profile</p>
+        @if (User.IsInRole("Admin"))
+        {
+            // The "id" in the current URL identifies the veterinarian whose profile is open.
+            var veterinarianId = ViewContext.RouteData.Values["id"]?.ToString();
+
+            <a asp-controller="VeterinarianAvailability"
+               asp-action="Index"
+               asp-route-veterinarianId="@veterinarianId"
+               class="btn btn-outline-secondary btn-sm mt-3">
+                Manage availability
+            </a>
+        }
     </header>
 
     @if (TempData["SuccessMessage"] is string message)

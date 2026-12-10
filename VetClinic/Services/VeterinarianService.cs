@@ -292,5 +292,165 @@ namespace VetClinic.Services
                 .Select(s => new ClinicServiceOptionDto(s.Id, s.Name, s.IsActive))
                 .ToListAsync();
         }
+
+        public async Task<IReadOnlyList<VeterinarianAvailabilityDto>?> ListAvailabilityAsync(
+            string veterinarianId)
+        {
+            var veterinarianExists = await _dbContext.Veterinarians
+                .AnyAsync(v => v.Id == veterinarianId);
+
+            if (!veterinarianExists)
+            {
+                return null;
+            }
+
+            var intervals = await _dbContext.VeterinarianAvailabilities
+                .Where(a => a.VeterinarianId == veterinarianId)
+                .Select(a => new VeterinarianAvailabilityDto(
+                    a.Id,
+                    a.DayOfWeek,
+                    a.StartTime,
+                    a.EndTime))
+                .ToListAsync();
+
+            // DayOfWeek is stored as text. Sort the weekly schedule from Monday to Sunday.
+            return intervals
+                .OrderBy(a => a.DayOfWeek == DayOfWeek.Sunday ? 7 : (int)a.DayOfWeek)
+                .ThenBy(a => a.StartTime)
+                .ToList();
+        }
+
+        public Task<VeterinarianAvailabilityDto?> GetAvailabilityAsync(
+            string veterinarianId, int id)
+        {
+            // Both IDs must match so the URL always refers to this veterinarian's interval.
+            return _dbContext.VeterinarianAvailabilities
+                .Where(a => a.VeterinarianId == veterinarianId && a.Id == id)
+                .Select(a => new VeterinarianAvailabilityDto(
+                    a.Id,
+                    a.DayOfWeek,
+                    a.StartTime,
+                    a.EndTime))
+                .SingleOrDefaultAsync();
+        }
+
+        public Task<(bool Found, string? Error)> AddAvailabilityAsync(
+            string veterinarianId, SaveVeterinarianAvailabilityDto input)
+        {
+            return SaveAvailabilityAsync(veterinarianId, null, input);
+        }
+
+        public Task<(bool Found, string? Error)> UpdateAvailabilityAsync(
+            string veterinarianId, int id,
+            SaveVeterinarianAvailabilityDto input)
+        {
+            return SaveAvailabilityAsync(veterinarianId, id, input);
+        }
+
+        private async Task<(bool Found, string? Error)> SaveAvailabilityAsync(
+            string veterinarianId,
+            int? intervalId,
+            SaveVeterinarianAvailabilityDto input)
+        {
+            await using var transaction = await _dbContext.Database.BeginTransactionAsync();
+
+            // Serialize schedule changes for this veterinarian. Other vets can be edited independently.
+            var veterinarians = await _dbContext.Veterinarians
+                .FromSqlInterpolated($"""
+            SELECT * FROM "Veterinarians"
+            WHERE "Id" = {veterinarianId}
+            FOR UPDATE
+            """)
+                .AsNoTracking()
+                .ToListAsync();
+
+            if (veterinarians.Count == 0)
+            {
+                return (false, null);
+            }
+
+            VeterinarianAvailability interval;
+
+            if (intervalId is int id)
+            {
+                var existing = await _dbContext.VeterinarianAvailabilities
+                    .SingleOrDefaultAsync(a => a.VeterinarianId == veterinarianId && a.Id == id);
+
+                if (existing is null)
+                {
+                    return (false, null);
+                }
+
+                interval = existing;
+            }
+            else
+            {
+                interval = new VeterinarianAvailability
+                {
+                    VeterinarianId = veterinarianId
+                };
+            }
+
+            if (!Enum.IsDefined(input.DayOfWeek) || input.EndTime <= input.StartTime)
+            {
+                return (true, "Select a valid weekday and an end time later than the start time.");
+            }
+
+            // Keep the clinic schedule stable until this availability change is committed.
+            await _dbContext.Database.ExecuteSqlRawAsync(
+                """LOCK TABLE "ClinicOpeningHours" IN SHARE MODE""");
+
+            var openingHours = await _dbContext.ClinicOpeningHours
+                .AsNoTracking()
+                .Where(h => h.DayOfWeek == input.DayOfWeek)
+                .OrderBy(h => h.StartTime)
+                .ToListAsync();
+
+            if (!ClinicScheduleRules.CoversInterval(openingHours, input.StartTime, input.EndTime))
+            {
+                return (true, "The clinic must be open for the entire availability interval.");
+            }
+
+            var sameDayIntervals = _dbContext.VeterinarianAvailabilities
+                .Where(a => a.VeterinarianId == veterinarianId &&
+                            a.DayOfWeek == input.DayOfWeek);
+
+            if (intervalId is int currentId)
+            {
+                // An interval must not conflict with itself during an edit.
+                sameDayIntervals = sameDayIntervals.Where(a => a.Id != currentId);
+            }
+
+            var overlaps = await sameDayIntervals.AnyAsync(a =>
+                a.StartTime < input.EndTime && input.StartTime < a.EndTime);
+
+            if (overlaps)
+            {
+                return (true, "This veterinarian already has an overlapping availability interval.");
+            }
+
+            interval.DayOfWeek = input.DayOfWeek;
+            interval.StartTime = input.StartTime;
+            interval.EndTime = input.EndTime;
+
+            if (intervalId is null)
+            {
+                _dbContext.VeterinarianAvailabilities.Add(interval);
+            }
+
+            await _dbContext.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return (true, null);
+        }
+
+        public async Task<bool> RemoveAvailabilityAsync(string veterinarianId, int id)
+        {
+            var deletedCount = await _dbContext.VeterinarianAvailabilities
+                .Where(a => a.VeterinarianId == veterinarianId && a.Id == id)
+                .ExecuteDeleteAsync();
+
+            return deletedCount == 1;
+        }
     }
 }

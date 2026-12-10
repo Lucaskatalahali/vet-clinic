@@ -5,6 +5,7 @@ using Npgsql;
 using VetClinic.Data;
 using VetClinic.Models;
 using VetClinic.ViewModels;
+using VetClinic.Services;
 
 namespace VetClinic.Controllers
 {
@@ -91,6 +92,17 @@ namespace VetClinic.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit([FromRoute] int id, ClinicOpeningHoursFormViewModel model)
         {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            await using var transaction = await _dbContext.Database.BeginTransactionAsync();
+
+            // Coordinate clinic schedule edits with availability submissions.
+            await _dbContext.Database.ExecuteSqlRawAsync(
+                """LOCK TABLE "ClinicOpeningHours" IN SHARE ROW EXCLUSIVE MODE""");
+
             var openingHours = await _dbContext.ClinicOpeningHours.FindAsync(id);
 
             if (openingHours is null)
@@ -98,33 +110,28 @@ namespace VetClinic.Controllers
                 return NotFound();
             }
 
-            if (!ModelState.IsValid)
-            {
-                return View(model);
-            }
+            // Moving an interval to another weekday can remove coverage from its original day.
+            var originalDay = openingHours.DayOfWeek;
 
             openingHours.DayOfWeek = model.DayOfWeek!.Value;
             openingHours.StartTime = model.StartTime!.Value;
             openingHours.EndTime = model.EndTime!.Value;
 
-            try
+            if (!await TrySaveOpeningHoursAsync())
             {
-                if (!await TrySaveOpeningHoursAsync())
-                {
-                    return View(model);
-                }
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                // Another admin may have deleted the interval after it was loaded.
-                if (!await _dbContext.ClinicOpeningHours.AnyAsync(h => h.Id == id))
-                {
-                    return NotFound();
-                }
-
-                throw;
+                return View(model);
             }
 
+            var conflict = await FindAvailabilityConflictAsync(originalDay);
+
+            if (conflict is not null)
+            {
+                await transaction.RollbackAsync();
+                ModelState.AddModelError(string.Empty, conflict);
+                return View(model);
+            }
+
+            await transaction.CommitAsync();
             return RedirectToAction(nameof(Index));
         }
 
@@ -148,16 +155,32 @@ namespace VetClinic.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed([FromRoute] int id)
         {
-            // A day can have several intervals. Delete only the selected one.
-            var deletedCount = await _dbContext.ClinicOpeningHours
-                .Where(h => h.Id == id)
-                .ExecuteDeleteAsync();
+            await using var transaction = await _dbContext.Database.BeginTransactionAsync();
 
-            if (deletedCount == 0)
+            await _dbContext.Database.ExecuteSqlRawAsync(
+                """LOCK TABLE "ClinicOpeningHours" IN SHARE ROW EXCLUSIVE MODE""");
+
+            var openingHours = await _dbContext.ClinicOpeningHours.FindAsync(id);
+
+            if (openingHours is null)
             {
                 return NotFound();
             }
 
+            _dbContext.ClinicOpeningHours.Remove(openingHours);
+            await _dbContext.SaveChangesAsync();
+
+            // Check the remaining intervals before making the deletion permanent.
+            var conflict = await FindAvailabilityConflictAsync(openingHours.DayOfWeek);
+
+            if (conflict is not null)
+            {
+                await transaction.RollbackAsync();
+                ModelState.AddModelError(string.Empty, conflict);
+                return View(nameof(Delete), openingHours);
+            }
+
+            await transaction.CommitAsync();
             return RedirectToAction(nameof(Index));
         }
 
@@ -180,6 +203,39 @@ namespace VetClinic.Controllers
 
                 return false;
             }
+        }
+
+            private async Task<string?> FindAvailabilityConflictAsync(DayOfWeek day)
+        {
+            var openingHours = await _dbContext.ClinicOpeningHours
+                .AsNoTracking()
+                .Where(h => h.DayOfWeek == day)
+                .OrderBy(h => h.StartTime)
+                .ToListAsync();
+
+            var availabilities = await _dbContext.VeterinarianAvailabilities
+                .Where(a => a.DayOfWeek == day)
+                .OrderBy(a => a.StartTime)
+                .ThenBy(a => a.Id)
+                .Select(a => new
+                {
+                    a.StartTime,
+                    a.EndTime
+                })
+                .ToListAsync();
+
+            foreach (var availability in availabilities)
+            {
+                if (!ClinicScheduleRules.CoversInterval(
+                        openingHours, availability.StartTime, availability.EndTime))
+                {
+                    return $"A veterinarian is scheduled on {day} from " +
+                           $"{availability.StartTime:HH:mm} to {availability.EndTime:HH:mm}. " +
+                           "Adjust that availability before changing the clinic's opening hours.";
+                }
+            }
+
+            return null;
         }
     }
 }

@@ -1,0 +1,35 @@
+﻿@model VetClinic.Dtos.VeterinarianAvailabilityDto
+
+@{
+    ViewData["Title"] = "Delete availability";
+    var veterinarianId = ViewContext.RouteData.Values["veterinarianId"]?.ToString();
+    var startTime = Model.StartTime.ToString("HH:mm");
+    var endTime = Model.EndTime.ToString("HH:mm");
+}
+
+<section class="py-3" style="max-width: 36rem;">
+    <h1 class="h3 fw-semibold mb-3" style="color: #2E4A62;">
+        @ViewData["Title"]
+    </h1>
+
+    <p class="mb-4">
+        Remove this veterinarian's <strong>@Model.DayOfWeek</strong> availability
+        from <strong>@startTime</strong> to <strong>@endTime</strong>?
+    </p>
+
+    @* The GET displays this confirmation. Only the POST removes the selected interval. *@
+    <form asp-action="Delete"
+          asp-route-veterinarianId="@veterinarianId"
+          asp-route-id="@Model.Id"
+          method="post">
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Delete interval</button>
+
+            <a asp-action="Index"
+               asp-route-veterinarianId="@veterinarianId"
+               class="btn btn-outline-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+</section>

@@ -1,0 +1,82 @@
+﻿@model IReadOnlyList<VetClinic.Dtos.VeterinarianAvailabilityDto>
+
+@{
+    ViewData["Title"] = "Veterinarian availability";
+    var veterinarianId = ViewContext.RouteData.Values["veterinarianId"]?.ToString();
+}
+
+<section class="py-3" aria-labelledby="availability-heading">
+    <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <h1 id="availability-heading" class="h3 fw-semibold mb-0" style="color: #2E4A62;">
+            @ViewData["Title"]
+        </h1>
+
+        <a asp-action="Create"
+           asp-route-veterinarianId="@veterinarianId"
+           class="btn text-white"
+           style="background-color: #2E4A62;">
+            Add availability
+        </a>
+    </header>
+
+    @if (Model.Count == 0)
+    {
+        <p class="text-secondary">No availability has been registered for this veterinarian.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" aria-labelledby="availability-heading">
+                <thead>
+                    <tr>
+                        <th scope="col">Day</th>
+                        <th scope="col">Start time</th>
+                        <th scope="col">End time</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var interval in Model)
+                    {
+                        var startTime = interval.StartTime.ToString("HH:mm");
+                        var endTime = interval.EndTime.ToString("HH:mm");
+
+                        <tr>
+                            <th scope="row" class="fw-semibold">@interval.DayOfWeek</th>
+                            <td>@startTime</td>
+                            <td>@endTime</td>
+                            <td>
+                                @* A veterinarian can have several intervals on the same day. *@
+                                <div class="d-flex flex-wrap justify-content-end gap-2">
+                                    <a asp-action="Edit"
+                                       asp-route-veterinarianId="@veterinarianId"
+                                       asp-route-id="@interval.Id"
+                                       class="btn btn-outline-primary btn-sm"
+                                       aria-label="Edit @interval.DayOfWeek availability from @startTime to @endTime">
+                                        Edit
+                                    </a>
+
+                                    <a asp-action="Delete"
+                                       asp-route-veterinarianId="@veterinarianId"
+                                       asp-route-id="@interval.Id"
+                                       class="btn btn-outline-danger btn-sm"
+                                       aria-label="Delete @interval.DayOfWeek availability from @startTime to @endTime">
+                                        Delete
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @* VeterinariansController.Details expects its route parameter to be named "id". *@
+    <a asp-controller="Veterinarians"
+       asp-action="Details"
+       asp-route-id="@veterinarianId"
+       class="btn btn-outline-secondary mt-3">
+        Back to veterinarian profile
+    </a>
+</section>
