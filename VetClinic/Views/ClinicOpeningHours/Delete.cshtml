@@ -1,0 +1,26 @@
+﻿@model ClinicOpeningHours
+
+@{
+    ViewData["Title"] = "Delete opening hours";
+    var openingTime = Model.StartTime.ToString("HH:mm");
+    var closingTime = Model.EndTime.ToString("HH:mm");
+}
+
+<section class="py-3" style="max-width: 36rem;" aria-labelledby="delete-hours-heading">
+    <h1 id="delete-hours-heading" class="h3 fw-semibold mb-3" style="color: #2E4A62;">
+        @ViewData["Title"]
+    </h1>
+
+    <p class="mb-4">
+        Permanently delete the <strong>@Model.DayOfWeek</strong> opening interval
+        from <strong>@openingTime</strong> to <strong>@closingTime</strong>?
+    </p>
+
+    @* Delete by interval ID because the same weekday can have several opening intervals. *@
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+        <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-danger">Delete interval</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</section>

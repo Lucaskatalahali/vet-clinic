@@ -1,0 +1,71 @@
+﻿@model IReadOnlyList<ClinicOpeningHours>
+
+@{
+    ViewData["Title"] = "Clinic opening hours";
+}
+
+<section class="py-3" aria-labelledby="opening-hours-heading">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <h1 id="opening-hours-heading" class="h3 fw-semibold mb-0" style="color: #2E4A62;">
+            @ViewData["Title"]
+        </h1>
+
+        <a asp-action="Create"
+           class="btn text-white"
+           style="background-color: #2E4A62;">
+            Add opening hours
+        </a>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <p class="text-secondary">No opening hours have been added yet.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle"
+                   aria-labelledby="opening-hours-heading">
+                <thead>
+                    <tr>
+                        <th scope="col">Day</th>
+                        <th scope="col">Opening time</th>
+                        <th scope="col">Closing time</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @* A day can have several intervals. Each row links to its own record. *@
+                    @foreach (var interval in Model)
+                    {
+                        var openingTime = interval.StartTime.ToString("HH:mm");
+                        var closingTime = interval.EndTime.ToString("HH:mm");
+
+                        <tr>
+                            <th scope="row" class="fw-semibold">@interval.DayOfWeek</th>
+                            <td>@openingTime</td>
+                            <td>@closingTime</td>
+                            <td>
+                                <div class="d-flex flex-wrap justify-content-end gap-2">
+                                    <a asp-action="Edit"
+                                       asp-route-id="@interval.Id"
+                                       class="btn btn-outline-primary btn-sm"
+                                       aria-label="Edit @interval.DayOfWeek hours from @openingTime to @closingTime">
+                                        Edit
+                                    </a>
+
+                                    <a asp-action="Delete"
+                                       asp-route-id="@interval.Id"
+                                       class="btn btn-outline-danger btn-sm"
+                                       aria-label="Delete @interval.DayOfWeek hours from @openingTime to @closingTime">
+                                        Delete
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

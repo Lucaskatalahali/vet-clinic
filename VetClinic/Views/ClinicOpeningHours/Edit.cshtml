@@ -1,0 +1,74 @@
+﻿@model ClinicOpeningHoursFormViewModel
+
+@{
+    ViewData["Title"] = "Edit opening hours";
+
+    // The route identifies the interval even when the admin changes its day or times.
+    var intervalId = ViewContext.RouteData.Values["id"]?.ToString();
+}
+
+<section class="py-3" style="max-width: 32rem;" aria-labelledby="opening-hours-heading">
+    <h1 id="opening-hours-heading" class="h3 fw-semibold mb-4" style="color: #2E4A62;">
+        @ViewData["Title"]
+    </h1>
+
+    <form asp-action="Edit" asp-route-id="@intervalId" method="post">
+        @* Overlap errors apply to the whole interval and appear in this summary. *@
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger"
+             role="alert"></div>
+
+        <div class="mb-3">
+            <label asp-for="DayOfWeek" class="form-label fw-semibold"></label>
+            <select asp-for="DayOfWeek"
+                    asp-items="Html.GetEnumSelectList<DayOfWeek>()"
+                    class="form-select"
+                    aria-describedby="day-error">
+                <option value="">Select a day</option>
+            </select>
+            <span asp-validation-for="DayOfWeek"
+                  id="day-error"
+                  class="text-danger small"></span>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+                <label asp-for="StartTime" class="form-label fw-semibold"></label>
+                <input asp-for="StartTime"
+                       type="time"
+                       asp-format="{0:HH:mm}"
+                       class="form-control"
+                       aria-describedby="start-time-error" />
+                <span asp-validation-for="StartTime"
+                      id="start-time-error"
+                      class="text-danger small"></span>
+            </div>
+
+            <div class="col-sm-6">
+                <label asp-for="EndTime" class="form-label fw-semibold"></label>
+                <input asp-for="EndTime"
+                       type="time"
+                       asp-format="{0:HH:mm}"
+                       class="form-control"
+                       aria-describedby="end-time-error" />
+                <span asp-validation-for="EndTime"
+                      id="end-time-error"
+                      class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit"
+                    class="btn text-white"
+                    style="background-color: #2E4A62;">
+                Save changes
+            </button>
+
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

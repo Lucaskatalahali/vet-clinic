@@ -21,6 +21,9 @@ namespace VetClinic.Data
         {
             base.OnModelCreating(builder);
 
+            // Allows PostgreSQL to compare the weekday and the time range in one constraint.
+            builder.HasPostgresExtension("btree_gist");
+
             // User configurations
             builder.Entity<User>(entity =>
             {
