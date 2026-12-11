@@ -20,6 +20,7 @@ builder.Services.AddControllersWithViews();
 
 builder.Services.AddScoped<PetService>();
 builder.Services.AddScoped<VeterinarianService>();
+builder.Services.AddScoped<AppointmentService>();
 
 var app = builder.Build();
 

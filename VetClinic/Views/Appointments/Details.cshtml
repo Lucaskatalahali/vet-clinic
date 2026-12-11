@@ -1,0 +1,73 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using VetClinic.Models
+@using VetClinic.Models.Enums
+@model VetClinic.Dtos.AppointmentDetailsDto
+@inject UserManager<User> UserManager
+
+@{
+    ViewData["Title"] = "Appointment details";
+
+    var canComplete = User.IsInRole("Veterinarian")
+        && UserManager.GetUserId(User) == Model.VeterinarianId
+        && Model.Status == AppointmentStatus.Approved
+        && Model.ScheduledFor <= DateTimeOffset.UtcNow;
+}
+
+<article class="py-3" style="max-width: 42rem;">
+    <header class="border-bottom pb-3 mb-4">
+        <h1 class="h3 fw-semibold mb-1" style="color: #2E4A62;">
+            Appointment details
+        </h1>
+        <p class="text-secondary mb-0">@Model.PetName · @Model.ServiceNameAtBooking</p>
+    </header>
+
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="alert alert-success" role="status">@successMessage</div>
+    }
+
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="alert alert-warning" role="alert">@errorMessage</div>
+    }
+
+    <dl class="row">
+        <dt class="col-sm-4">Date and time</dt>
+        <dd class="col-sm-8">@Model.ScheduledFor.ToString("dd/MM/yyyy HH:mm")</dd>
+
+        <dt class="col-sm-4">Veterinarian</dt>
+        <dd class="col-sm-8">@Model.VeterinarianName</dd>
+
+        <dt class="col-sm-4">Duration</dt>
+        <dd class="col-sm-8">@Model.DurationMinutes minutes</dd>
+
+        <dt class="col-sm-4">Price at booking</dt>
+        <dd class="col-sm-8">@Model.PriceAtBooking.ToString("N2") TRY</dd>
+
+        <dt class="col-sm-4">Status</dt>
+        <dd class="col-sm-8">@Model.Status</dd>
+    </dl>
+
+    <section class="mt-4">
+        <h2 class="h5">Owner’s note</h2>
+        <p class="text-break" style="white-space: pre-line;">@(Model.OwnerNote ?? "No note provided.")</p>
+    </section>
+
+    @if (Model.Status == AppointmentStatus.Completed)
+    {
+        <section class="mt-4">
+            <h2 class="h5">Examination note</h2>
+            <p class="text-break" style="white-space: pre-line;">@(Model.ExaminationNote ?? "No examination note recorded.")</p>
+        </section>
+    }
+
+    @if (canComplete)
+    {
+        <a asp-action="Complete"
+           asp-route-id="@Model.Id"
+           class="btn text-white mt-3"
+           style="background-color: #2E4A62;">
+            Complete appointment
+        </a>
+    }
+</article>

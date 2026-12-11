@@ -1,0 +1,57 @@
+﻿@model IReadOnlyList<AppointmentListItemViewModel>
+
+@{
+    ViewData["Title"] = "Approved appointments";
+}
+
+<section class="py-3" aria-labelledby="approved-heading">
+    <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <h1 id="approved-heading" class="h3 fw-semibold mb-0" style="color: #2E4A62;">
+            @ViewData["Title"]
+        </h1>
+
+        <a asp-action="PendingAppointments" class="btn btn-outline-secondary">
+            Pending appointments
+        </a>
+    </header>
+
+    @if (Model.Count == 0)
+    {
+        <p class="text-secondary">You have no approved appointments.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" aria-labelledby="approved-heading">
+                <thead>
+                    <tr>
+                        <th scope="col">Date and time</th>
+                        <th scope="col">Pet</th>
+                        <th scope="col">Service</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var appointment in Model)
+                    {
+                        <tr>
+                            <td class="text-nowrap">
+                                @appointment.ScheduledFor.ToString("dd/MM/yyyy HH:mm")
+                            </td>
+                            <td>@appointment.PetName</td>
+                            <td>@appointment.ServiceNameAtBooking</td>
+                            <td class="text-end">
+                                @* Details shows the owner's note and the completion action when due. *@
+                                <a asp-action="Details"
+                                   asp-route-id="@appointment.Id"
+                                   class="btn btn-outline-secondary btn-sm">
+                                    Details
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
