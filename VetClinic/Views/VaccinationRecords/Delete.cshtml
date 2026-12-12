@@ -1,0 +1,64 @@
+﻿@model VetClinic.Dtos.VaccinationRecordEditDto
+
+@{
+    ViewData["Title"] = "Delete vaccination record";
+}
+
+<article class="py-3" style="max-width: 36rem;">
+    <header class="border-bottom pb-3 mb-4">
+        <h1 class="h3 fw-semibold mb-1" style="color: #2E4A62;">
+            Delete vaccination record
+        </h1>
+
+        <p class="text-secondary mb-0">
+            @Model.PetName
+        </p>
+    </header>
+
+    <div class="alert alert-warning" role="alert">
+        <strong>This action cannot be undone.</strong>
+
+        <p class="mb-0 mt-1">
+            Only delete this record if the vaccination was recorded
+            incorrectly. The associated appointment will be preserved.
+        </p>
+    </div>
+
+    <dl class="row mb-4">
+        <dt class="col-sm-5">Pet</dt>
+        <dd class="col-sm-7">@Model.PetName</dd>
+
+        <dt class="col-sm-5">Vaccine</dt>
+        <dd class="col-sm-7">@Model.VaccineName</dd>
+
+        <dt class="col-sm-5">Administered on</dt>
+        <dd class="col-sm-7">
+            @Model.AdministeredOn.ToString("dd/MM/yyyy")
+        </dd>
+
+        <dt class="col-sm-5">Next dose</dt>
+        <dd class="col-sm-7">
+            @(Model.NextDoseDate?.ToString("dd/MM/yyyy")
+                ?? "Not specified")
+        </dd>
+    </dl>
+
+    @* Deletion requires an explicit POST confirmation. *@
+    <form asp-action="Delete"
+          asp-route-id="@Model.Id"
+          method="post">
+
+        <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-danger">
+                Delete record
+            </button>
+
+            <a asp-controller="Appointments"
+               asp-action="Details"
+               asp-route-id="@Model.AppointmentId"
+               class="btn btn-outline-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+</article>

@@ -34,6 +34,30 @@
                   class="text-danger small"></span>
         </div>
 
+        @if (Model.Appointment.RequiresVaccinationRecord)
+        {
+            <fieldset class="mb-4">
+                <legend class="h5 mb-3">Vaccination</legend>
+
+                <div class="mb-3">
+                    <label asp-for="VaccineId" class="form-label fw-semibold"></label>
+                    <select asp-for="VaccineId"
+                            asp-items="Model.VaccineOptions"
+                            class="form-select"
+                            required>
+                        <option value="">Select the vaccine administered</option>
+                    </select>
+                    <span asp-validation-for="VaccineId" class="text-danger small"></span>
+                </div>
+
+                <div>
+                    <label asp-for="NextDoseDate" class="form-label fw-semibold"></label>
+                    <input asp-for="NextDoseDate" type="date" class="form-control" />
+                    <span asp-validation-for="NextDoseDate" class="text-danger small"></span>
+                </div>
+            </fieldset>
+        }
+
         <div class="d-flex gap-2">
             <button type="submit" class="btn text-white" style="background-color: #2E4A62;">
                 Complete appointment

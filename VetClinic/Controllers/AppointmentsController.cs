@@ -14,13 +14,16 @@ namespace VetClinic.Controllers
     {
         private readonly AppointmentService _appointmentService;
         private readonly UserManager<User> _userManager;
+        private readonly VaccinationService _vaccinationService;
 
         public AppointmentsController(
             AppointmentService appointmentService,
-            UserManager<User> userManager)
+            UserManager<User> userManager,
+            VaccinationService vaccinationService)
         {
             _appointmentService = appointmentService;
             _userManager = userManager;
+            _vaccinationService = vaccinationService;
         }
 
         [HttpGet]
@@ -317,16 +320,18 @@ namespace VetClinic.Controllers
                 return RedirectToAction(nameof(Details), new { id });
             }
 
-            return View(new AppointmentCompleteViewModel
-            {
-                Appointment = InClinicTime(appointment)
-            });
+            var model = new AppointmentCompleteViewModel();
+            await PopulateCompletionFormAsync(model, appointment);
+
+            return View(model);
         }
 
         [HttpPost]
         [Authorize(Roles = "Veterinarian")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Complete([FromRoute] int id, AppointmentCompleteViewModel model)
+        public async Task<IActionResult> Complete(
+            [FromRoute] int id,
+            AppointmentCompleteViewModel model)
         {
             var veterinarianId = _userManager.GetUserId(User);
 
@@ -335,39 +340,48 @@ namespace VetClinic.Controllers
                 return Challenge();
             }
 
-            if (!ModelState.IsValid)
+            if (ModelState.IsValid)
             {
-                var appointment = await _appointmentService.GetDetailsAsync(
-                    id, veterinarianId, isAdmin: false, isVeterinarian: true, isOwner: false);
+                var input = new CompleteAppointmentDto(
+                    model.ExaminationNote,
+                    model.VaccineId,
+                    model.NextDoseDate);
 
-                if (appointment is null)
+                var (found, error) = await _appointmentService.CompleteAsync(
+                    id, veterinarianId, input);
+
+                if (!found)
                 {
                     return NotFound();
                 }
 
-                // Preserve the submitted examination note and restore the read-only details.
-                model.Appointment = InClinicTime(appointment);
-                return View(model);
+                if (error is null)
+                {
+                    TempData["SuccessMessage"] = "Appointment completed successfully.";
+                    return RedirectToAction(nameof(Details), new { id });
+                }
+
+                ModelState.AddModelError(string.Empty, error);
             }
 
-            var (found, error) = await _appointmentService.CompleteAsync(
-                id, veterinarianId, model.ExaminationNote);
+            var appointment = await _appointmentService.GetDetailsAsync(
+                id, veterinarianId, isAdmin: false, isVeterinarian: true, isOwner: false);
 
-            if (!found)
+            if (appointment is null)
             {
                 return NotFound();
             }
 
-            if (error is not null)
+            if (appointment.Status != AppointmentStatus.Approved ||
+                appointment.ScheduledFor > DateTimeOffset.UtcNow)
             {
-                TempData["ErrorMessage"] = error;
-            }
-            else
-            {
-                TempData["SuccessMessage"] = "Appointment completed successfully.";
+                TempData["ErrorMessage"] = "This appointment can no longer be completed.";
+                return RedirectToAction(nameof(Details), new { id });
             }
 
-            return RedirectToAction(nameof(Details), new { id });
+            // Keep the submitted values and reload the vaccine options for the form.
+            await PopulateCompletionFormAsync(model, appointment);
+            return View(model);
         }
 
         private static AppointmentDetailsDto InClinicTime(AppointmentDetailsDto appointment)
@@ -409,6 +423,28 @@ namespace VetClinic.Controllers
                 .ListApprovedForVeterinarianAsync(veterinarianId);
 
             return View(appointments.Select(ToListItemViewModel).ToList());
+        }
+
+        private async Task PopulateCompletionFormAsync(
+            AppointmentCompleteViewModel model,
+            AppointmentDetailsDto appointment)
+        {
+            model.Appointment = InClinicTime(appointment);
+
+            if (!appointment.RequiresVaccinationRecord)
+            {
+                return;
+            }
+
+            var vaccines = await _vaccinationService.ListVaccineOptionsAsync();
+
+            model.VaccineOptions = vaccines
+                .Select(v => new SelectListItem
+                {
+                    Value = v.Id.ToString(),
+                    Text = v.Name
+                })
+                .ToList();
         }
     }
 }

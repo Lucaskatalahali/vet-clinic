@@ -180,19 +180,21 @@ namespace VetClinic.Data
             // Vaccination record configurations
             builder.Entity<VaccinationRecord>(entity =>
             {
+                // The appointment identifies both the pet and the veterinarian.
+                entity.HasOne(vr => vr.Appointment)
+                    .WithMany()
+                    .HasForeignKey(vr => vr.AppointmentId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                // Keep the vaccine catalog entry while an administered dose references it.
                 entity.HasOne(vr => vr.Vaccine)
                     .WithMany()
                     .HasForeignKey(vr => vr.VaccineId)
-                    .OnDelete(DeleteBehavior.Restrict); // Do not delete a vaccine that already has records
-
-                entity.HasOne(vr => vr.Pet)
-                    .WithMany()
-                    .HasForeignKey(vr => vr.PetId)
-                    .OnDelete(DeleteBehavior.Restrict); // Do not delete a pet that already has vaccination records
+                    .OnDelete(DeleteBehavior.Restrict);
 
                 entity.ToTable(table => table.HasCheckConstraint(
-                "CK_VaccinationRecord_NextDoseDate",
-                "\"NextDoseDate\" IS NULL OR \"NextDoseDate\" > \"AdministeredOn\""));
+                    "CK_VaccinationRecord_NextDoseDate",
+                    "\"NextDoseDate\" IS NULL OR \"NextDoseDate\" > \"AdministeredOn\""));
             });
 
             // Clinic service configurations

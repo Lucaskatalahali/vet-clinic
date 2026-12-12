@@ -110,9 +110,10 @@ namespace VetClinic.Services
 
             var appointments = _dbContext.Appointments.Where(a => a.PetId == petId);
 
-            var hasHistory =
-                await _dbContext.VaccinationRecords.AnyAsync(v => v.PetId == petId) ||
-                await appointments.AnyAsync(a => a.Status == AppointmentStatus.Completed);
+            var hasHistory = await _dbContext.VaccinationRecords
+                    .AnyAsync(v => v.Appointment.PetId == petId) 
+                    || await appointments
+                    .AnyAsync(a => a.Status == AppointmentStatus.Completed);
 
             await using var transaction = await _dbContext.Database.BeginTransactionAsync();
 
@@ -153,7 +154,8 @@ namespace VetClinic.Services
                 .Select(p => new PetRemovalPreviewDto(
                     p.Id,
                     p.Name,
-                    _dbContext.VaccinationRecords.Any(v => v.PetId == p.Id) ||
+                    // Use the same archive rule shown to the owner on the confirmation page.
+                    _dbContext.VaccinationRecords.Any(v => v.Appointment.PetId == p.Id) ||
                     _dbContext.Appointments.Any(a =>
                         a.PetId == p.Id && a.Status == AppointmentStatus.Completed)))
                 .SingleOrDefaultAsync();

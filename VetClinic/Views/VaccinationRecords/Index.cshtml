@@ -1,0 +1,164 @@
+﻿@model VaccinationRecordsViewModel
+
+@{
+    ViewData["Title"] = "Vaccination records";
+}
+
+<article class="py-3">
+    <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-semibold mb-1" style="color: #2E4A62;">
+                Vaccination records
+            </h1>
+
+            <p class="text-secondary mb-0">
+                @Model.History.PetName
+            </p>
+        </div>
+
+        <a asp-controller="Pets"
+           asp-action="Details"
+           asp-route-id="@Model.History.PetId"
+           class="btn btn-outline-secondary">
+            Back to pet details
+        </a>
+    </header>
+
+    @* Display only the latest expected dose for each vaccine. *@
+    <section class="mb-5" aria-labelledby="schedule-heading">
+        <h2 id="schedule-heading"
+            class="h5 fw-semibold mb-3"
+            style="color: #2E4A62;">
+            Vaccination schedule
+        </h2>
+
+        @if (Model.Schedule.UpcomingDoses.Count == 0)
+        {
+            <p class="text-secondary">
+                No upcoming vaccination dates have been recorded.
+            </p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle"
+                       aria-labelledby="schedule-heading">
+                    <thead>
+                        <tr>
+                            <th scope="col">Vaccine</th>
+                            <th scope="col">Last dose</th>
+                            <th scope="col">Next dose</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var dose in Model.Schedule.UpcomingDoses)
+                        {
+                            <tr>
+                                <th scope="row" class="fw-semibold">
+                                    @dose.VaccineName
+                                </th>
+
+                                <td class="text-nowrap">
+                                    @dose.LastDoseDate.ToString("dd/MM/yyyy")
+                                </td>
+
+                                <td class="text-nowrap">
+                                    @dose.NextDoseDate.ToString("dd/MM/yyyy")
+                                </td>
+
+                                <td>
+                                    @{
+                                        // Map the status provided by the service to its Bootstrap style.
+                                        var badgeClass = dose.Status switch
+                                        {
+                                            "Overdue" => "bg-danger",
+                                            "Due today" => "bg-warning text-dark",
+                                            "Upcoming" => "bg-success",
+                                            _ => "bg-secondary"
+                                        };
+                                    }
+
+                                    <span class="badge rounded-pill @badgeClass">
+                                        @dose.Status
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    @* Preserve all administered doses, including previous vaccination cycles. *@
+    <section aria-labelledby="history-heading">
+        <h2 id="history-heading"
+            class="h5 fw-semibold mb-3"
+            style="color: #2E4A62;">
+            Vaccination history
+        </h2>
+
+        @if (Model.History.Records.Count == 0)
+        {
+            <p class="text-secondary">
+                No vaccinations have been recorded for this pet yet.
+            </p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle"
+                       aria-labelledby="history-heading">
+                    <thead>
+                        <tr>
+                            <th scope="col">Vaccine</th>
+                            <th scope="col">Administered on</th>
+                            <th scope="col">Recommended next dose</th>
+                            <th scope="col" class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var record in Model.History.Records)
+                        {
+                            <tr>
+                                <th scope="row" class="fw-semibold">
+                                    @record.VaccineName
+                                </th>
+
+                                <td class="text-nowrap">
+                                    @record.AdministeredOn.ToString("dd/MM/yyyy")
+                                </td>
+
+                                <td class="text-nowrap">
+                                    @if (record.NextDoseDate.HasValue)
+                                    {
+                                        @record.NextDoseDate.Value.ToString("dd/MM/yyyy")
+                                    }
+                                    else
+                                    {
+                                        <span class="text-secondary">
+                                            Not specified
+                                        </span>
+                                    }
+                                </td>
+
+                                <td class="text-end">
+                                    @* Open the appointment during which the dose was administered. *@
+                                    <a asp-controller="Appointments"
+                                       asp-action="Details"
+                                       asp-route-id="@record.AppointmentId"
+                                       class="btn btn-outline-secondary btn-sm">
+                                        View appointment
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</article>

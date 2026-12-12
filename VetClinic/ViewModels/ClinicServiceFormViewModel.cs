@@ -17,6 +17,8 @@ namespace VetClinic.ViewModels
         [Required(ErrorMessage = "Price is required.")]
         [Display(Name = "Price (TRY)")]
         public decimal? Price { get; set; } // Nullable because the clinic service can be free of charge.
+        [Display(Name = "Record the administered vaccine when completing an appointment")]
+        public bool RequiresVaccinationRecord { get; set; }
 
         [Display(Name = "Available for new appointments")]
         public bool IsActive { get; set; }

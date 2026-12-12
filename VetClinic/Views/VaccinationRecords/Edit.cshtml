@@ -1,0 +1,90 @@
+﻿@model VaccinationRecordEditViewModel
+
+@{
+    ViewData["Title"] = "Correct vaccination record";
+}
+
+<section class="py-3" style="max-width: 36rem;">
+    <header class="border-bottom pb-3 mb-4">
+        <h1 class="h3 fw-semibold mb-1" style="color: #2E4A62;">
+            Correct vaccination record
+        </h1>
+
+        <p class="text-secondary mb-0">
+            @Model.PetName
+        </p>
+    </header>
+
+    @* The administration date belongs to the original clinical record. *@
+    <dl class="row mb-4">
+        <dt class="col-sm-5">Administered on</dt>
+        <dd class="col-sm-7">
+            @Model.AdministeredOn.ToString("dd/MM/yyyy")
+        </dd>
+    </dl>
+
+    <form asp-action="Edit"
+          asp-route-id="@ViewContext.RouteData.Values["id"]"
+          method="post">
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3"
+             role="alert">
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="VaccineId"
+                   class="form-label fw-semibold">
+            </label>
+
+            <select asp-for="VaccineId"
+                    asp-items="Model.VaccineOptions"
+                    class="form-select"
+                    aria-describedby="vaccine-error">
+                <option value="">Select a vaccine</option>
+            </select>
+
+            <span asp-validation-for="VaccineId"
+                  id="vaccine-error"
+                  class="text-danger small">
+            </span>
+        </div>
+
+        <div class="mb-4">
+            <label asp-for="NextDoseDate"
+                   class="form-label fw-semibold">
+            </label>
+
+            @* The next dose must be scheduled after the administration date. *@
+            <input asp-for="NextDoseDate"
+                   type="date"
+                   min="@Model.AdministeredOn.AddDays(1).ToString("yyyy-MM-dd")"
+                   class="form-control"
+                   aria-describedby="next-dose-error" />
+
+            <span asp-validation-for="NextDoseDate"
+                  id="next-dose-error"
+                  class="text-danger small">
+            </span>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <button type="submit"
+                    class="btn text-white px-3"
+                    style="background-color: #2E4A62;">
+                Save changes
+            </button>
+
+            <a asp-controller="Appointments"
+               asp-action="Details"
+               asp-route-id="@Model.AppointmentId"
+               class="btn btn-outline-secondary">
+                Cancel
+            </a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

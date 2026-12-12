@@ -61,6 +61,63 @@
         </section>
     }
 
+    @if (Model.Status == AppointmentStatus.Completed &&
+     Model.VaccinationRecords.Count > 0)
+    {
+        <section class="mt-4" aria-labelledby="vaccinations-heading">
+            <h2 id="vaccinations-heading"
+                class="h5 fw-semibold mb-3"
+                style="color: #2E4A62;">
+                Vaccination records
+            </h2>
+
+            @foreach (var record in Model.VaccinationRecords)
+            {
+                <div class="border rounded p-3 mb-3">
+
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5">Vaccine</dt>
+                        <dd class="col-sm-7">
+                            @record.VaccineName
+                        </dd>
+
+                        <dt class="col-sm-5">Administered on</dt>
+                        <dd class="col-sm-7">
+                            @record.AdministeredOn.ToString("dd/MM/yyyy")
+                        </dd>
+
+                        <dt class="col-sm-5">Next dose</dt>
+                        <dd class="col-sm-7">
+                            @(record.NextDoseDate?.ToString("dd/MM/yyyy")
+                                ?? "Not specified")
+                        </dd>
+                    </dl>
+
+                    @* Only the responsible veterinarian can correct or delete this record. *@
+                    @if (User.IsInRole("Veterinarian") &&
+                         UserManager.GetUserId(User) == Model.VeterinarianId)
+                    {
+                        <div class="d-flex flex-wrap gap-2 mt-3">
+                            <a asp-controller="VaccinationRecords"
+                               asp-action="Edit"
+                               asp-route-id="@record.Id"
+                               class="btn btn-outline-secondary btn-sm">
+                                Correct record
+                            </a>
+
+                            <a asp-controller="VaccinationRecords"
+                               asp-action="Delete"
+                               asp-route-id="@record.Id"
+                               class="btn btn-outline-danger btn-sm">
+                                Delete record
+                            </a>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    }
+
     @if (canComplete)
     {
         <a asp-action="Complete"

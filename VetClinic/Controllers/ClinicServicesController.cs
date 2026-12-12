@@ -57,7 +57,8 @@ namespace VetClinic.Controllers
             {
                 Name = model.Name.Trim(),
                 DurationMinutes = model.DurationMinutes!.Value,
-                Price = model.Price!.Value
+                Price = model.Price!.Value,
+                RequiresVaccinationRecord = model.RequiresVaccinationRecord
             };
 
             _dbContext.ClinicServices.Add(clinicService);

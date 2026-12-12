@@ -323,54 +323,111 @@ namespace VetClinic.Services
         }
 
         public async Task<(bool Found, string? Error)> CompleteAsync(
-    int appointmentId,
-    string veterinarianId,
-    string? examinationNote)
+            int appointmentId,
+            string veterinarianId,
+            CompleteAppointmentDto input)
         {
             var assignedAppointment = _dbContext.Appointments
-                .Where(a => a.Id == appointmentId && a.VeterinarianId == veterinarianId);
+                .Where(a => a.Id == appointmentId &&
+                            a.VeterinarianId == veterinarianId);
 
-            var note = string.IsNullOrWhiteSpace(examinationNote)
-                ? null
-                : examinationNote.Trim();
-
-            if (note is { Length: > 700 })
-            {
-                var found = await assignedAppointment.AnyAsync();
-                return (found, "The examination note cannot exceed 700 characters.");
-            }
-
-            var now = DateTimeOffset.UtcNow;
-
-            // Save the note and complete the appointment in the same update.
-            // A second submission cannot overwrite the original examination note.
-            var updatedCount = await assignedAppointment
-                .Where(a => a.Status == AppointmentStatus.Approved &&
-                            a.ScheduledFor <= now)
-                .ExecuteUpdateAsync(update => update
-                    .SetProperty(a => a.ExaminationNote, note)
-                    .SetProperty(a => a.Status, AppointmentStatus.Completed));
-
-            if (updatedCount == 1)
-            {
-                return (true, null);
-            }
-
-            var current = await assignedAppointment
-                .Select(a => new { a.Status })
+            var appointment = await (
+                from a in assignedAppointment
+                join service in _dbContext.ClinicServices
+                    on a.ClinicServiceId equals service.Id
+                select new
+                {
+                    a.Status,
+                    a.ScheduledFor,
+                    service.RequiresVaccinationRecord
+                })
                 .SingleOrDefaultAsync();
 
-            if (current is null)
+            if (appointment is null)
             {
                 return (false, null);
             }
 
-            if (current.Status != AppointmentStatus.Approved)
+            var now = DateTimeOffset.UtcNow;
+
+            if (appointment.Status != AppointmentStatus.Approved ||
+                appointment.ScheduledFor > now)
             {
-                return (true, "Only an approved appointment can be completed.");
+                return (true, "Only an approved appointment whose start time has been reached can be completed.");
             }
 
-            return (true, "This appointment cannot be completed before its scheduled start time.");
+            var note = string.IsNullOrWhiteSpace(input.ExaminationNote)
+                ? null
+                : input.ExaminationNote.Trim();
+
+            if (note is { Length: > 700 })
+            {
+                return (true, "The examination note cannot exceed 700 characters.");
+            }
+
+            VaccinationRecord? vaccinationRecord = null;
+
+            if (appointment.RequiresVaccinationRecord)
+            {
+                if (input.VaccineId is not int vaccineId)
+                {
+                    return (true, "Select the vaccine administered.");
+                }
+
+                var vaccineIsActive = await _dbContext.Vaccines
+                    .AnyAsync(v => v.Id == vaccineId && v.IsActive);
+
+                if (!vaccineIsActive)
+                {
+                    return (true, "The selected vaccine is no longer available.");
+                }
+
+                // Use the clinic's local date, including for appointments completed after midnight UTC.
+                var clinicTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Istanbul");
+                var clinicNow = TimeZoneInfo.ConvertTime(now, clinicTimeZone);
+                var administeredOn = DateOnly.FromDateTime(clinicNow.DateTime);
+
+                if (input.NextDoseDate is DateOnly nextDose && nextDose <= administeredOn)
+                {
+                    return (true, "The next dose date must be later than the administration date.");
+                }
+
+                vaccinationRecord = new VaccinationRecord
+                {
+                    AppointmentId = appointmentId,
+                    VaccineId = vaccineId,
+                    AdministeredOn = administeredOn,
+                    NextDoseDate = input.NextDoseDate
+                };
+            }
+            else if (input.VaccineId.HasValue || input.NextDoseDate.HasValue)
+            {
+                return (true, "Vaccination details cannot be submitted for this service.");
+            }
+
+            await using var transaction = await _dbContext.Database.BeginTransactionAsync();
+
+            // Only one submission can move this appointment from Approved to Completed.
+            var updatedRows = await assignedAppointment
+                .Where(a => a.Status == AppointmentStatus.Approved &&
+                            a.ScheduledFor <= now)
+                .ExecuteUpdateAsync(update => update
+                    .SetProperty(a => a.Status, AppointmentStatus.Completed)
+                    .SetProperty(a => a.ExaminationNote, note));
+
+            if (updatedRows == 0)
+            {
+                return (true, "The appointment changed before it could be completed. Open its details again.");
+            }
+
+            if (vaccinationRecord is not null)
+            {
+                _dbContext.VaccinationRecords.Add(vaccinationRecord);
+                await _dbContext.SaveChangesAsync();
+            }
+
+            await transaction.CommitAsync();
+            return (true, null);
         }
 
         public async Task<AppointmentDetailsDto?> GetDetailsAsync(
@@ -386,6 +443,8 @@ namespace VetClinic.Services
                     on appointment.PetId equals pet.Id
                 join veterinarian in _dbContext.Veterinarians
                     on appointment.VeterinarianId equals veterinarian.Id
+                join clinicService in _dbContext.ClinicServices
+                    on appointment.ClinicServiceId equals clinicService.Id
                 where appointment.Id == appointmentId &&
                       (isAdmin ||
                        (isVeterinarian && appointment.VeterinarianId == currentUserId) ||
@@ -401,7 +460,21 @@ namespace VetClinic.Services
                     appointment.PriceAtBooking,
                     appointment.Status,
                     appointment.OwnerNote,
-                    appointment.ExaminationNote);
+                    appointment.ExaminationNote,
+                    clinicService.RequiresVaccinationRecord,
+
+                    // Include all vaccine doses administered during this appointment.
+                    _dbContext.VaccinationRecords
+                        .Where(vr => vr.AppointmentId == appointment.Id)
+                        .OrderBy(vr => vr.Id)
+                        .Select(vr => new VaccinationRecordDto(
+                            vr.Id,
+                            vr.AppointmentId,
+                            vr.VaccineId,
+                            vr.Vaccine.Name,
+                            vr.AdministeredOn,
+                            vr.NextDoseDate))
+                        .ToList());
 
             // An inaccessible appointment produces the same result as a missing one.
             return await appointmentDetails.SingleOrDefaultAsync();

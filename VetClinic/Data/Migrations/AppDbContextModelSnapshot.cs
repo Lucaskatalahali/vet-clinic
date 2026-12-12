@@ -304,6 +304,9 @@ namespace VetClinic.Data.Migrations
                         .HasPrecision(10, 2)
                         .HasColumnType("numeric(10,2)");
 
+                    b.Property<bool>("RequiresVaccinationRecord")
+                        .HasColumnType("boolean");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Name")
@@ -491,18 +494,18 @@ namespace VetClinic.Data.Migrations
                     b.Property<DateOnly>("AdministeredOn")
                         .HasColumnType("date");
 
+                    b.Property<int>("AppointmentId")
+                        .HasColumnType("integer");
+
                     b.Property<DateOnly?>("NextDoseDate")
                         .HasColumnType("date");
-
-                    b.Property<int>("PetId")
-                        .HasColumnType("integer");
 
                     b.Property<int>("VaccineId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("PetId");
+                    b.HasIndex("AppointmentId");
 
                     b.HasIndex("VaccineId");
 
@@ -714,9 +717,9 @@ namespace VetClinic.Data.Migrations
 
             modelBuilder.Entity("VetClinic.Models.VaccinationRecord", b =>
                 {
-                    b.HasOne("VetClinic.Models.Pet", "Pet")
+                    b.HasOne("VetClinic.Models.Appointment", "Appointment")
                         .WithMany()
-                        .HasForeignKey("PetId")
+                        .HasForeignKey("AppointmentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -726,7 +729,7 @@ namespace VetClinic.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Pet");
+                    b.Navigation("Appointment");
 
                     b.Navigation("Vaccine");
                 });

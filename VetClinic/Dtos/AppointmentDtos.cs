@@ -35,6 +35,14 @@ namespace VetClinic.Dtos
         decimal PriceAtBooking,
         AppointmentStatus Status,
         string? OwnerNote,
-        string? ExaminationNote
+        string? ExaminationNote,
+        bool RequiresVaccinationRecord,
+        IReadOnlyList<VaccinationRecordDto> VaccinationRecords
+    );
+
+    public record CompleteAppointmentDto(
+    string? ExaminationNote,
+    int? VaccineId,
+    DateOnly? NextDoseDate
     );
 }
