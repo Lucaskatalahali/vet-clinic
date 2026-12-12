@@ -210,10 +210,10 @@ namespace VetClinic.Controllers
                 return Challenge();
             }
 
-            // The signed-in user's role determines which requests the service can return.
-            var appointments = await _appointmentService.ListPendingAsync(
+            var appointments = await _appointmentService.ListForStaffAsync(
                 currentUserId,
-                User.IsInRole("Admin"));
+                User.IsInRole("Admin"),
+                AppointmentStatus.Pending);
 
             return View(appointments.Select(ToListItemViewModel).ToList());
         }
@@ -408,19 +408,20 @@ namespace VetClinic.Controllers
         }
 
         [HttpGet]
-        [Authorize(Roles = "Veterinarian")]
+        [Authorize(Roles = "Admin,Veterinarian")]
         public async Task<IActionResult> ApprovedAppointments()
         {
-            var veterinarianId = _userManager.GetUserId(User);
+            var currentUserId = _userManager.GetUserId(User);
 
-            if (veterinarianId is null)
+            if (currentUserId is null)
             {
                 return Challenge();
             }
 
-            // The signed-in veterinarian sees only appointments assigned to their account.
-            var appointments = await _appointmentService
-                .ListApprovedForVeterinarianAsync(veterinarianId);
+            var appointments = await _appointmentService.ListForStaffAsync(
+                currentUserId,
+                User.IsInRole("Admin"),
+                AppointmentStatus.Approved);
 
             return View(appointments.Select(ToListItemViewModel).ToList());
         }
@@ -445,6 +446,43 @@ namespace VetClinic.Controllers
                     Text = v.Name
                 })
                 .ToList();
+        }
+
+        // GET: Appointments/History
+        [HttpGet]
+        [Authorize(Roles = "Admin,Veterinarian")]
+        public async Task<IActionResult> History(
+            [FromQuery] AppointmentStatus? status = null)
+        {
+            var currentUserId = _userManager.GetUserId(User);
+
+            if (currentUserId is null)
+            {
+                return Challenge();
+            }
+
+            // Reject invalid status values supplied through the query string.
+            if (!ModelState.IsValid ||
+                (status.HasValue && !Enum.IsDefined(status.Value)))
+            {
+                return BadRequest("Invalid appointment status.");
+            }
+
+            var appointments = await _appointmentService.ListForStaffAsync(
+                currentUserId,
+                User.IsInRole("Admin"),
+                status);
+
+            // Preserve the selected filter when rendering the page.
+            ViewData["SelectedStatus"] = status;
+
+            var model = appointments
+                .OrderByDescending(a => a.ScheduledFor)
+                .ThenByDescending(a => a.Id)
+                .Select(ToListItemViewModel)
+                .ToList();
+
+            return View(model);
         }
     }
 }

@@ -1,26 +1,90 @@
 ﻿@using Microsoft.AspNetCore.Identity
+@using VetClinic.Models
 @inject SignInManager<User> SignInManager
-@inject UserManager<User> UserManager
 
-<ul class="navbar-nav">
-@if (SignInManager.IsSignedIn(User))
-{
-    <li class="nav-item">
-        <a  class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage">Hello @User.Identity?.Name!</a>
-    </li>
-    <li class="nav-item">
-        <form  class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-            <button  type="submit" class="nav-link btn btn-link text-dark">Logout</button>
-        </form>
-    </li>
-}
-else
-{
-    <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">Register</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">Login</a>
-    </li>
-}
+<ul class="navbar-nav align-items-lg-center gap-lg-2">
+
+    @if (SignInManager.IsSignedIn(User))
+    {
+        <li class="nav-item dropdown">
+
+            <button class="nav-link dropdown-toggle btn fw-semibold"
+                    type="button"
+                    id="accountDropdown"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                    style="color: #2E4A62;">
+                My account
+            </button>
+
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm"
+                aria-labelledby="accountDropdown">
+
+                <li>
+                    <span class="dropdown-item-text small text-secondary">
+                        @User.Identity?.Name
+                    </span>
+                </li>
+
+                <li>
+                    <hr class="dropdown-divider" />
+                </li>
+
+                <li>
+                    <a class="dropdown-item"
+                       asp-area="Identity"
+                       asp-page="/Account/Manage/Index">
+                        Account settings
+                    </a>
+                </li>
+
+                <li>
+                    <a class="dropdown-item"
+                       asp-area="Identity"
+                       asp-page="/Account/Manage/ChangePassword">
+                        Change password
+                    </a>
+                </li>
+
+                <li>
+                    <hr class="dropdown-divider" />
+                </li>
+
+                @* Logout requires a POST request. *@
+                <li>
+                    <form asp-area="Identity"
+                          asp-page="/Account/Logout"
+                          asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })"
+                          method="post">
+
+                        <button type="submit"
+                                class="dropdown-item text-danger">
+                            Logout
+                        </button>
+                    </form>
+                </li>
+
+            </ul>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link fw-semibold"
+               asp-area="Identity"
+               asp-page="/Account/Login"
+               style="color: #2E4A62;">
+                Login
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="btn text-white px-4"
+               asp-area="Identity"
+               asp-page="/Account/Register"
+               style="background-color: #2E4A62;">
+                Register
+            </a>
+        </li>
+    }
 </ul>

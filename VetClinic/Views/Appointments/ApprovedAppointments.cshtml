@@ -2,35 +2,66 @@
 
 @{
     ViewData["Title"] = "Approved appointments";
+    var isAdmin = User.IsInRole("Admin");
 }
 
 <section class="py-3" aria-labelledby="approved-heading">
     <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <h1 id="approved-heading" class="h3 fw-semibold mb-0" style="color: #2E4A62;">
+        <h1 id="approved-heading"
+            class="h3 fw-semibold mb-0"
+            style="color: #2E4A62;">
             @ViewData["Title"]
         </h1>
 
-        <a asp-action="PendingAppointments" class="btn btn-outline-secondary">
+        <a asp-action="PendingAppointments"
+           class="btn btn-outline-secondary">
             Pending appointments
         </a>
     </header>
 
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="alert alert-success" role="status">
+            @successMessage
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="alert alert-warning" role="alert">
+            @errorMessage
+        </div>
+    }
+
     @if (Model.Count == 0)
     {
-        <p class="text-secondary">You have no approved appointments.</p>
+        <p class="text-secondary">
+            @(isAdmin
+                ? "There are no approved appointments."
+                : "You have no approved appointments.")
+        </p>
     }
     else
     {
         <div class="table-responsive">
-            <table class="table table-hover align-middle" aria-labelledby="approved-heading">
+            <table class="table table-hover align-middle"
+                   aria-labelledby="approved-heading">
                 <thead>
                     <tr>
                         <th scope="col">Date and time</th>
                         <th scope="col">Pet</th>
                         <th scope="col">Service</th>
+
+                        @* Administrators manage appointments across all veterinarians. *@
+                        @if (isAdmin)
+                        {
+                            <th scope="col">Veterinarian</th>
+                        }
+
                         <th scope="col" class="text-end">Actions</th>
                     </tr>
                 </thead>
+
                 <tbody>
                     @foreach (var appointment in Model)
                     {
@@ -38,10 +69,19 @@
                             <td class="text-nowrap">
                                 @appointment.ScheduledFor.ToString("dd/MM/yyyy HH:mm")
                             </td>
+
                             <td>@appointment.PetName</td>
+
                             <td>@appointment.ServiceNameAtBooking</td>
+
+                            @if (isAdmin)
+                            {
+                                <td>@appointment.VeterinarianName</td>
+                            }
+
                             <td class="text-end">
-                                @* Details shows the owner's note and the completion action when due. *@
+                                @* Completion permissions are checked on the details page
+                                   and enforced by the appointment service. *@
                                 <a asp-action="Details"
                                    asp-route-id="@appointment.Id"
                                    class="btn btn-outline-secondary btn-sm">

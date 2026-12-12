@@ -258,20 +258,28 @@ namespace VetClinic.Services
             return (found, false);
         }
 
-        public async Task<IReadOnlyList<AppointmentListItemDto>> ListPendingAsync(string currentUserId, bool isAdmin)
+        public async Task<IReadOnlyList<AppointmentListItemDto>> ListForStaffAsync(
+            string currentUserId,
+            bool isAdmin,
+            AppointmentStatus? status = null)
         {
-            // Admins review all pending requests. Veterinarians review only their own.
-            var pendingAppointments = _dbContext.Appointments
-                .Where(a => a.Status == AppointmentStatus.Pending);
+            var query = _dbContext.Appointments.AsQueryable();
 
+            // Administrators can access all appointments.
+            // Veterinarians can only access their assigned appointments.
             if (!isAdmin)
             {
-                pendingAppointments = pendingAppointments
-                    .Where(a => a.VeterinarianId == currentUserId);
+                query = query.Where(a => a.VeterinarianId == currentUserId);
+            }
+
+            // A null status returns appointments regardless of their current state.
+            if (status.HasValue)
+            {
+                query = query.Where(a => a.Status == status.Value);
             }
 
             var appointments =
-                from appointment in pendingAppointments
+                from appointment in query
                 join pet in _dbContext.Pets
                     on appointment.PetId equals pet.Id
                 join veterinarian in _dbContext.Veterinarians
@@ -478,29 +486,6 @@ namespace VetClinic.Services
 
             // An inaccessible appointment produces the same result as a missing one.
             return await appointmentDetails.SingleOrDefaultAsync();
-        }
-
-        public async Task<IReadOnlyList<AppointmentListItemDto>> ListApprovedForVeterinarianAsync(string veterinarianId)
-        {
-            // Keep past appointments visible until the veterinarian completes them.
-            var appointments =
-                from appointment in _dbContext.Appointments
-                join pet in _dbContext.Pets
-                    on appointment.PetId equals pet.Id
-                join veterinarian in _dbContext.Veterinarians
-                    on appointment.VeterinarianId equals veterinarian.Id
-                where appointment.VeterinarianId == veterinarianId &&
-                      appointment.Status == AppointmentStatus.Approved
-                orderby appointment.ScheduledFor, appointment.Id
-                select new AppointmentListItemDto(
-                    appointment.Id,
-                    pet.Name,
-                    veterinarian.User.Name,
-                    appointment.ServiceNameAtBooking,
-                    appointment.ScheduledFor,
-                    appointment.Status);
-
-            return await appointments.ToListAsync();
         }
     }
 }

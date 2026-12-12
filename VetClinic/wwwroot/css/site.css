@@ -18,7 +18,9 @@ html {
 }
 
 body {
-  margin-bottom: 60px;
+    margin-bottom: 0;
+    background-color: #F7FBFA;
+    color: #212529;
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
@@ -78,3 +80,50 @@ body {
         outline: 2px solid var(--clinic-primary);
         outline-offset: 3px;
     }
+
+/* Main navigation */
+
+.navbar {
+    min-height: 72px;
+}
+
+    .navbar .nav-link {
+        color: #2E4A62;
+        font-weight: 500;
+        transition: color 0.2s ease;
+    }
+
+        .navbar .nav-link:hover,
+        .navbar .nav-link:focus {
+            color: #147970;
+        }
+
+.dropdown-menu {
+    border: 1px solid #e3eae9;
+    border-radius: 10px;
+    padding: 0.5rem;
+}
+
+.dropdown-item {
+    border-radius: 6px;
+    padding: 0.55rem 1rem;
+}
+
+    .dropdown-item:hover,
+    .dropdown-item:focus {
+        background-color: #e7f5f3;
+        color: #2E4A62;
+    }
+
+    .dropdown-item:active {
+        background-color: #2E4A62;
+        color: white;
+    }
+
+/* Form controls */
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #1FA39A;
+    box-shadow: 0 0 0 0.2rem rgba(31, 163, 154, 0.15);
+}
