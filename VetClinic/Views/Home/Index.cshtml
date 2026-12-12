@@ -1,8 +1,477 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@using VetClinic.Models.Enums
+@model HomeViewModel
+
+@{
+    ViewData["Title"] = "Home";
+
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isAdmin = User.IsInRole("Admin");
+    var isVeterinarian = User.IsInRole("Veterinarian");
+    var isOwner = User.IsInRole("Owner");
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@if (!isAuthenticated)
+{
+    @* Public landing page for visitors. *@
+    <section class="rounded-4 p-4 p-md-5 mb-5"
+             style="background-color: #2E4A62;">
+
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+
+                <h1 class="display-5 fw-bold text-white mb-3">
+                    Better care for your pets.
+                </h1>
+
+                <p class="fs-5 mb-4" style="color: #DCE9EF;">
+                    Book veterinary appointments, manage your pets
+                    and keep track of their vaccination history.
+                </p>
+
+                <div class="d-flex flex-wrap gap-3">
+                    <a asp-area="Identity"
+                       asp-page="/Account/Register"
+                       class="btn btn-lg fw-semibold px-4"
+                       style="background-color: #F2B84B; color: #212529;">
+                        Create an account
+                    </a>
+
+                    <a asp-area="Identity"
+                       asp-page="/Account/Login"
+                       class="btn btn-lg btn-outline-light px-4">
+                        Login
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="rounded-3 p-4 bg-white">
+
+                    <h2 class="h5 fw-semibold mb-3"
+                        style="color: #2E4A62;">
+                        Opening hours
+                    </h2>
+
+                    @if (Model.OpeningHours.Count == 0)
+                    {
+                        <p class="text-secondary mb-0">
+                            Opening hours are currently unavailable.
+                        </p>
+                    }
+                    else
+                    {
+                        @* Show all working intervals belonging to the same day. *@
+                        @foreach (var day in Model.OpeningHours.GroupBy(h => h.DayOfWeek))
+                        {
+                            <div class="d-flex justify-content-between align-items-start
+                                gap-3 py-2 border-bottom">
+
+                                <span class="fw-semibold">
+                                    @day.Key
+                                </span>
+
+                                <div class="text-end text-secondary">
+                                    @foreach (var interval in day)
+                                    {
+                                        <div class="text-nowrap">
+                                            @interval.StartTime.ToString("HH:mm")
+                                            –
+                                            @interval.EndTime.ToString("HH:mm")
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
+
+    @* Display services currently available for booking. *@
+    <section class="mb-5" aria-labelledby="services-heading">
+
+        <h2 id="services-heading"
+            class="h3 fw-bold mb-4"
+            style="color: #2E4A62;">
+            Our services
+        </h2>
+
+        @if (Model.ClinicServices.Count == 0)
+        {
+            <p class="text-secondary">
+                No services are currently available.
+            </p>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var service in Model.ClinicServices)
+                {
+                    <div class="col-12 col-md-6 col-lg-4">
+
+                        <div class="card h-100 border-0 shadow-sm rounded-3">
+                            <div class="card-body p-4">
+
+                                <h3 class="h5 fw-semibold mb-3"
+                                    style="color: #2E4A62;">
+                                    @service.Name
+                                </h3>
+
+                                <div class="d-flex justify-content-between
+                                    align-items-center gap-2">
+
+                                    <span class="text-secondary">
+                                        @service.DurationMinutes min
+                                    </span>
+
+                                    <span class="fw-bold fs-5"
+                                          style="color: #147970;">
+                                        @(service.Price == 0
+                                            ? "Free"
+                                            : $"{service.Price:N2} TRY")
+                                    </span>
+
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                }
+            </div>
+        }
+    </section>
+}
+else
+{
+    @* Each role receives its own dashboard and relevant actions. *@
+    @if (isAdmin)
+    {
+        <section class="mb-5">
+
+            <header class="mb-4">
+                <h1 class="h2 fw-bold mb-2" style="color: #2E4A62;">
+                    Administration
+                </h1>
+
+                <p class="text-secondary">
+                    Manage clinic operations and appointment requests.
+                </p>
+            </header>
+
+            <div class="row g-3">
+
+                <div class="col-12 col-md-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body p-4 d-flex flex-column">
+
+                            <h2 class="h5 fw-semibold"
+                                style="color: #2E4A62;">
+                                Veterinarians
+                            </h2>
+
+                            <p class="text-secondary">
+                                Manage professional profiles, specialties
+                                and availability.
+                            </p>
+
+                            <a asp-controller="Veterinarians"
+                               asp-action="List"
+                               class="btn btn-outline-secondary mt-auto align-self-start">
+                                Manage veterinarians
+                            </a>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body p-4 d-flex flex-column">
+
+                            <h2 class="h5 fw-semibold"
+                                style="color: #2E4A62;">
+                                Clinic services
+                            </h2>
+
+                            <p class="text-secondary">
+                                Manage available services, prices and durations.
+                            </p>
+
+                            <a asp-controller="ClinicServices"
+                               asp-action="Index"
+                               class="btn btn-outline-secondary mt-auto align-self-start">
+                                Manage services
+                            </a>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body p-4 d-flex flex-column">
+
+                            <h2 class="h5 fw-semibold"
+                                style="color: #2E4A62;">
+                                Opening hours
+                            </h2>
+
+                            <p class="text-secondary">
+                                Configure the clinic's weekly working hours.
+                            </p>
+
+                            <a asp-controller="ClinicOpeningHours"
+                               asp-action="Index"
+                               class="btn btn-outline-secondary mt-auto align-self-start">
+                                Manage opening hours
+                            </a>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    }
+    else if (isVeterinarian)
+    {
+        <section class="mb-5">
+
+            <header class="mb-4">
+                <h1 class="h2 fw-bold mb-2" style="color: #2E4A62;">
+                    Veterinarian dashboard
+                </h1>
+
+                <p class="text-secondary">
+                    Review appointment requests and manage your consultations.
+                </p>
+            </header>
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <a asp-controller="Appointments"
+                   asp-action="PendingAppointments"
+                   class="btn text-white px-3"
+                   style="background-color: #2E4A62;">
+                    Pending appointments
+                </a>
+
+                <a asp-controller="Appointments"
+                   asp-action="ApprovedAppointments"
+                   class="btn btn-outline-secondary">
+                    Approved appointments
+                </a>
+
+                <a asp-controller="Appointments"
+                   asp-action="History"
+                   class="btn btn-outline-secondary">
+                    Appointment history
+                </a>
+
+            </div>
+        </section>
+    }
+    else if (isOwner)
+    {
+        <section class="rounded-4 p-4 p-md-5 mb-5"
+                 style="background-color: #2E4A62;">
+
+            <h1 class="h2 fw-bold text-white mb-3">
+                Welcome to VetClinic
+            </h1>
+
+            <p class="mb-4" style="color: #DCE9EF;">
+                Manage your pets, check their vaccination records
+                and schedule their next appointment.
+            </p>
+
+            <div class="d-flex flex-wrap gap-3">
+
+                <a asp-controller="Appointments"
+                   asp-action="Create"
+                   class="btn fw-semibold px-4"
+                   style="background-color: #F2B84B; color: #212529;">
+                    Book appointment
+                </a>
+
+                <a asp-controller="Pets"
+                   asp-action="Index"
+                   class="btn btn-outline-light px-4">
+                    My pets
+                </a>
+
+                <a asp-controller="Pets"
+                   asp-action="Create"
+                   class="btn btn-outline-light px-4">
+                    Register a pet
+                </a>
+
+            </div>
+        </section>
+    }
+
+    @* Reuse the appointment table while displaying role-specific information. *@
+    @if (isAdmin || isVeterinarian || isOwner)
+    {
+        <section class="mb-4" aria-labelledby="appointments-heading">
+
+            <header class="d-flex flex-wrap justify-content-between
+                align-items-center gap-3 mb-3">
+
+                <h2 id="appointments-heading"
+                    class="h4 fw-semibold mb-0"
+                    style="color: #2E4A62;">
+
+                    @if (isAdmin)
+                    {
+                        <text>Pending appointment requests</text>
+                    }
+                    else if (isVeterinarian)
+                    {
+                        <text>Today's appointments</text>
+                    }
+                    else
+                    {
+                        <text>Upcoming appointments</text>
+                    }
+
+                </h2>
+
+                @if (isAdmin)
+                {
+                    <a asp-controller="Appointments"
+                       asp-action="PendingAppointments"
+                       class="text-decoration-none fw-semibold"
+                       style="color: #147970;">
+                        View all requests →
+                    </a>
+                }
+                else if (isVeterinarian)
+                {
+                    <a asp-controller="Appointments"
+                       asp-action="ApprovedAppointments"
+                       class="text-decoration-none fw-semibold"
+                       style="color: #147970;">
+                        View all approved appointments →
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Appointments"
+                       asp-action="MyAppointments"
+                       class="text-decoration-none fw-semibold"
+                       style="color: #147970;">
+                        View all appointments →
+                    </a>
+                }
+
+            </header>
+
+            @if (Model.Appointments.Count == 0)
+            {
+                <div class="bg-white border rounded-3 p-4">
+                    <p class="text-secondary mb-0">
+
+                        @if (isAdmin)
+                        {
+                            <text>No appointment requests are awaiting review.</text>
+                        }
+                        else if (isVeterinarian)
+                        {
+                            <text>You have no approved appointments for today.</text>
+                        }
+                        else
+                        {
+                            <text>You have no upcoming appointments.</text>
+                        }
+
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive rounded-3 border bg-white">
+
+                    <table class="table table-hover align-middle mb-0"
+                           aria-labelledby="appointments-heading">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col" class="ps-3">
+                                    Date and time
+                                </th>
+
+                                <th scope="col">Pet</th>
+                                <th scope="col">Service</th>
+
+                                @* Veterinarians only see their own appointments. *@
+                                @if (isAdmin || !isVeterinarian)
+                                {
+                                    <th scope="col">Veterinarian</th>
+                                }
+
+                                <th scope="col">Status</th>
+                                <th scope="col" class="text-end pe-3">
+                                    Actions
+                                </th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var appointment in Model.Appointments)
+                            {
+                                var badgeClass = appointment.Status switch
+                                {
+                                    AppointmentStatus.Pending => "bg-warning text-dark",
+                                    AppointmentStatus.Approved => "bg-primary",
+                                    AppointmentStatus.Completed => "bg-success",
+                                    AppointmentStatus.Rejected => "bg-danger",
+                                    AppointmentStatus.Cancelled => "bg-secondary",
+                                    _ => "bg-secondary"
+                                };
+
+                                <tr>
+                                    <td class="text-nowrap ps-3">
+                                        @appointment.ScheduledFor.ToString("dd/MM/yyyy HH:mm")
+                                    </td>
+
+                                    <td class="fw-semibold">
+                                        @appointment.PetName
+                                    </td>
+
+                                    <td>
+                                        @appointment.ServiceNameAtBooking
+                                    </td>
+
+                                    @if (isAdmin || !isVeterinarian)
+                                    {
+                                        <td>
+                                            @appointment.VeterinarianName
+                                        </td>
+                                    }
+
+                                    <td>
+                                        <span class="badge rounded-pill @badgeClass">
+                                            @appointment.Status
+                                        </span>
+                                    </td>
+
+                                    <td class="text-end pe-3">
+                                        <a asp-controller="Appointments"
+                                           asp-action="Details"
+                                           asp-route-id="@appointment.Id"
+                                           class="btn btn-outline-secondary btn-sm">
+                                            Details
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            }
+        </section>
+    }
+}
