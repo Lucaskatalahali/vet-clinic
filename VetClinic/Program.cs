@@ -23,6 +23,7 @@ builder.Services.AddScoped<VeterinarianService>();
 builder.Services.AddScoped<AppointmentService>();
 builder.Services.AddScoped<VaccinationService>();
 builder.Services.AddScoped<DashboardService>();
+builder.Services.AddScoped<ReportService>();
 
 var app = builder.Build();
 
