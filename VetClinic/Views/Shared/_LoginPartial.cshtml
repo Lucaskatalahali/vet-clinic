@@ -46,6 +46,31 @@
                     </a>
                 </li>
 
+                @* Allow owners to generate credentials for local MCP testing. *@
+                <environment include="Development">
+                    @if (User.IsInRole("Owner"))
+                    {
+                        <li>
+                            <hr class="dropdown-divider" />
+                        </li>
+
+                        <li>
+                            <form asp-area=""
+                                  asp-controller="McpAuth"
+                                  asp-action="GenerateToken"
+                                  method="post"
+                                  target="_blank">
+
+                                <button type="submit"
+                                        class="dropdown-item">
+                                    Generate MCP token
+                                </button>
+
+                            </form>
+                        </li>
+                    }
+                </environment>
+
                 <li>
                     <hr class="dropdown-divider" />
                 </li>
@@ -61,6 +86,7 @@
                                 class="dropdown-item text-danger">
                             Logout
                         </button>
+
                     </form>
                 </li>
 

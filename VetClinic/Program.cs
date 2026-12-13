@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using VetClinic.Data;
 using VetClinic.Models;
 using VetClinic.Services;
+using ModelContextProtocol.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,6 +25,32 @@ builder.Services.AddScoped<AppointmentService>();
 builder.Services.AddScoped<VaccinationService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<ReportService>();
+
+// Register the MCP server and discover tools defined in this project.
+builder.Services.AddMcpServer()
+    .WithHttpTransport(options =>
+    {
+        options.SessionMode = HttpServerSessionMode.Stateless;
+    })
+    .WithToolsFromAssembly();
+
+// Register a dedicated authentication scheme for MCP clients.
+builder.Services.AddAuthentication()
+    .AddBearerToken("McpBearer", options =>
+    {
+        options.BearerTokenExpiration = TimeSpan.FromHours(1);
+    });
+
+// Only authenticated pet owners can access the MCP tools.
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("McpOwner", policy =>
+    {
+        policy.AddAuthenticationSchemes("McpBearer");
+        policy.RequireAuthenticatedUser();
+        policy.RequireRole("Owner");
+    });
+});
 
 var app = builder.Build();
 
@@ -117,6 +144,7 @@ else
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
@@ -126,7 +154,11 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
-app.MapRazorPages()
+app.MapRazorPages() 
    .WithStaticAssets();
+
+// Expose MCP tools exclusively to authenticated pet owners.
+app.MapMcp("/mcp")
+    .RequireAuthorization("McpOwner");
 
 app.Run();

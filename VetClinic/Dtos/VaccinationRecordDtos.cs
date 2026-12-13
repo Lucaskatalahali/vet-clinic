@@ -45,4 +45,9 @@
         int VaccineId,
         DateOnly? NextDoseDate
     );
+
+    public record VaccinationOverviewDto(
+    VaccinationHistoryDto History,
+    VaccinationScheduleDto Schedule
+);
 }
