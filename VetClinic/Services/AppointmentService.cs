@@ -96,43 +96,31 @@ namespace VetClinic.Services
                 }
 
                 var availability = await _dbContext.VeterinarianAvailabilities
-                    .Where(a => a.VeterinarianId == input.VeterinarianId && a.DayOfWeek == day)
+                    .AsNoTracking()
+                    .Where(a => a.VeterinarianId == input.VeterinarianId &&
+                                a.DayOfWeek == day)
                     .OrderBy(a => a.StartTime)
-                    .Select(a => new { a.StartTime, a.EndTime })
                     .ToListAsync();
 
-                // Adjacent intervals provide continuous coverage; a gap interrupts it.
-                var coveredUntil = startTime;
-
-                foreach (var interval in availability)
+                if (!CoversVeterinarianAvailability(
+                        availability, startTime, endTime))
                 {
-                    if (interval.StartTime > coveredUntil || coveredUntil >= endTime)
-                    {
-                        break;
-                    }
-
-                    if (interval.EndTime > coveredUntil)
-                    {
-                        coveredUntil = interval.EndTime;
-                    }
+                    return (null,
+                        "The veterinarian is unavailable for part of this appointment.");
                 }
 
-                if (coveredUntil < endTime)
-                {
-                    return (null, "The veterinarian is unavailable for part of this appointment.");
-                }
-
-                // Strict comparisons allow one appointment to start exactly when another ends.
-                var hasConflict = await _dbContext.Appointments.AnyAsync(a =>
-                    (a.Status == AppointmentStatus.Pending ||
-                     a.Status == AppointmentStatus.Approved) &&
-                    (a.PetId == input.PetId || a.VeterinarianId == input.VeterinarianId) &&
-                    a.ScheduledFor < endsAtUtc &&
-                    startsAtUtc < a.ScheduledFor.AddMinutes(a.DurationMinutes));
+                // Recheck conflicts when booking, since availability may have changed.
+                var hasConflict = await BlockingAppointments()
+                    .AnyAsync(a =>
+                        (a.PetId == input.PetId ||
+                         a.VeterinarianId == input.VeterinarianId) &&
+                        a.ScheduledFor < endsAtUtc &&
+                        startsAtUtc < a.ScheduledFor.AddMinutes(a.DurationMinutes));
 
                 if (hasConflict)
                 {
-                    return (null, "The pet or veterinarian already has an appointment at this time.");
+                    return (null,
+                        "The pet or veterinarian already has an appointment at this time.");
                 }
 
                 var appointment = new Appointment
@@ -486,6 +474,264 @@ namespace VetClinic.Services
 
             // An inaccessible appointment produces the same result as a missing one.
             return await appointmentDetails.SingleOrDefaultAsync();
+        }
+
+        public async Task<AvailableSlotsDto?> ListAvailableSlotsAsync(
+            string ownerId,
+            int petId,
+            int clinicServiceId,
+            DateOnly date,
+            string? veterinarianId = null)
+        {
+            // Only active pets belonging to the authenticated owner can be selected.
+            var pet = await _dbContext.Pets
+                .Where(p => p.Id == petId &&
+                            p.OwnerId == ownerId &&
+                            p.ArchivedAt == null)
+                .Select(p => new { p.Id, p.Name })
+                .SingleOrDefaultAsync();
+
+            if (pet is null)
+            {
+                return null;
+            }
+
+            var service = await _dbContext.ClinicServices
+                .Where(s => s.Id == clinicServiceId && s.IsActive)
+                .Select(s => new
+                {
+                    s.Id,
+                    s.Name,
+                    s.DurationMinutes,
+                    s.Price
+                })
+                .SingleOrDefaultAsync();
+
+            if (service is null)
+            {
+                return null;
+            }
+
+            var availableVeterinarians =
+                new List<VeterinarianAvailableSlotsDto>();
+
+            var result = new AvailableSlotsDto(
+                pet.Id,
+                pet.Name,
+                service.Id,
+                service.Name,
+                service.DurationMinutes,
+                service.Price,
+                date,
+                availableVeterinarians);
+
+            var now = DateTimeOffset.UtcNow;
+            var clinicNow = TimeZoneInfo.ConvertTime(now, ClinicTimeZone);
+            var today = DateOnly.FromDateTime(clinicNow.DateTime);
+
+            if (date < today || date == DateOnly.MaxValue)
+            {
+                return result;
+            }
+
+            var day = date.DayOfWeek;
+
+            var openingHours = await _dbContext.ClinicOpeningHours
+                .AsNoTracking()
+                .Where(h => h.DayOfWeek == day)
+                .OrderBy(h => h.StartTime)
+                .ToListAsync();
+
+            // An empty opening schedule means the clinic is closed.
+            if (openingHours.Count == 0)
+            {
+                return result;
+            }
+
+            var veterinariansQuery = _dbContext.Veterinarians
+                .Where(v => v.IsActive &&
+                            v.ClinicServices.Any(s => s.Id == clinicServiceId));
+
+            // Consider all eligible veterinarians unless one was requested.
+            if (!string.IsNullOrWhiteSpace(veterinarianId))
+            {
+                veterinariansQuery = veterinariansQuery
+                    .Where(v => v.Id == veterinarianId);
+            }
+
+            var veterinarians = await veterinariansQuery
+                .OrderBy(v => v.User.Name)
+                .ThenBy(v => v.Id)
+                .Select(v => new
+                {
+                    v.Id,
+                    v.User.Name
+                })
+                .ToListAsync();
+
+            if (veterinarians.Count == 0)
+            {
+                return result;
+            }
+
+            var veterinarianIds = veterinarians
+                .Select(v => v.Id)
+                .ToArray();
+
+            // Retrieve availability intervals for all eligible veterinarians.
+            var availabilities = await _dbContext.VeterinarianAvailabilities
+                .AsNoTracking()
+                .Where(a => veterinarianIds.Contains(a.VeterinarianId) &&
+                            a.DayOfWeek == day)
+                .OrderBy(a => a.StartTime)
+                .ToListAsync();
+
+            var availabilityByVeterinarian = availabilities
+                .ToLookup(a => a.VeterinarianId);
+
+            // Convert the requested clinic day into UTC boundaries.
+            var localDayStart = date.ToDateTime(TimeOnly.MinValue);
+            var localDayEnd = date.AddDays(1).ToDateTime(TimeOnly.MinValue);
+
+            var dayStartUtc = new DateTimeOffset(
+                TimeZoneInfo.ConvertTimeToUtc(localDayStart, ClinicTimeZone));
+
+            var dayEndUtc = new DateTimeOffset(
+                TimeZoneInfo.ConvertTimeToUtc(localDayEnd, ClinicTimeZone));
+
+            // Load existing bookings once to avoid database queries inside the loops.
+            var bookings = await BlockingAppointments()
+                .Where(a => (a.PetId == petId ||
+                             veterinarianIds.Contains(a.VeterinarianId)) &&
+                            a.ScheduledFor < dayEndUtc &&
+                            a.ScheduledFor.AddMinutes(a.DurationMinutes) > dayStartUtc)
+                .Select(a => new
+                {
+                    a.PetId,
+                    a.VeterinarianId,
+                    a.ScheduledFor,
+                    a.DurationMinutes
+                })
+                .ToListAsync();
+
+            // Suggested appointment start times are spaced five minutes apart.
+            const int slotIntervalMinutes = 5;
+
+            var firstOpening = openingHours.First().StartTime;
+            var lastClosing = openingHours.Max(h => h.EndTime);
+
+            var firstStart = date.ToDateTime(firstOpening);
+            var closingTime = date.ToDateTime(lastClosing);
+
+            foreach (var veterinarian in veterinarians)
+            {
+                var availability =
+                    availabilityByVeterinarian[veterinarian.Id];
+
+                if (!availability.Any())
+                {
+                    continue;
+                }
+
+                var availableTimes = new List<string>();
+
+                for (var start = firstStart;
+                     start.AddMinutes(service.DurationMinutes) <= closingTime;
+                     start = start.AddMinutes(slotIntervalMinutes))
+                {
+                    var end = start.AddMinutes(service.DurationMinutes);
+
+                    var startTime = TimeOnly.FromDateTime(start);
+                    var endTime = TimeOnly.FromDateTime(end);
+
+                    // The clinic must remain open throughout the appointment.
+                    if (!ClinicScheduleRules.CoversInterval(
+                            openingHours, startTime, endTime))
+                    {
+                        continue;
+                    }
+
+                    // The veterinarian must be available for the entire service.
+                    if (!CoversVeterinarianAvailability(
+                            availability, startTime, endTime))
+                    {
+                        continue;
+                    }
+
+                    var startsAtUtc = new DateTimeOffset(
+                        TimeZoneInfo.ConvertTimeToUtc(start, ClinicTimeZone));
+
+                    if (startsAtUtc <= now)
+                    {
+                        continue;
+                    }
+
+                    var endsAtUtc = startsAtUtc.AddMinutes(
+                        service.DurationMinutes);
+
+                    // Both the pet and the veterinarian must be free.
+                    var hasConflict = bookings.Any(a =>
+                        (a.PetId == petId ||
+                         a.VeterinarianId == veterinarian.Id) &&
+                        a.ScheduledFor < endsAtUtc &&
+                        startsAtUtc < a.ScheduledFor.AddMinutes(a.DurationMinutes));
+
+                    if (hasConflict)
+                    {
+                        continue;
+                    }
+
+                    // Return only the local start time to keep the MCP response compact.
+                    availableTimes.Add(start.ToString(
+                        "HH:mm", System.Globalization.CultureInfo.InvariantCulture));
+                }
+
+                // Exclude veterinarians who have no available appointments.
+                if (availableTimes.Count > 0)
+                {
+                    availableVeterinarians.Add(
+                        new VeterinarianAvailableSlotsDto(
+                            veterinarian.Id,
+                            veterinarian.Name,
+                            availableTimes));
+                }
+            }
+
+            return result;
+        }
+
+        private IQueryable<Appointment> BlockingAppointments()
+        {
+            // Only pending and approved appointments reserve time.
+            return _dbContext.Appointments
+                .Where(a => a.Status == AppointmentStatus.Pending ||
+                            a.Status == AppointmentStatus.Approved);
+        }
+
+        private static bool CoversVeterinarianAvailability(
+            IEnumerable<VeterinarianAvailability> availability,
+            TimeOnly startTime,
+            TimeOnly endTime)
+        {
+            var coveredUntil = startTime;
+
+            // Intervals must be ordered by start time.
+            // Adjacent intervals provide continuous coverage.
+            foreach (var interval in availability)
+            {
+                if (interval.StartTime > coveredUntil ||
+                    coveredUntil >= endTime)
+                {
+                    break;
+                }
+
+                if (interval.EndTime > coveredUntil)
+                {
+                    coveredUntil = interval.EndTime;
+                }
+            }
+
+            return coveredUntil >= endTime;
         }
     }
 }

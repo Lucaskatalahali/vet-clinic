@@ -45,4 +45,32 @@ namespace VetClinic.Dtos
     int? VaccineId,
     DateOnly? NextDoseDate
     );
+
+    // Groups available appointment times by veterinarian.
+    public record VeterinarianAvailableSlotsDto(
+        string VeterinarianId,
+        string VeterinarianName,
+        IReadOnlyList<string> AvailableTimes
+    );
+
+    // Provides the information required to suggest and book an appointment.
+    public record AvailableSlotsDto(
+        int PetId,
+        string PetName,
+        int ClinicServiceId,
+        string ServiceName,
+        int DurationMinutes,
+        decimal Price,
+        DateOnly Date,
+        IReadOnlyList<VeterinarianAvailableSlotsDto> Veterinarians
+    );
+
+    // Confirmation returned after a successful appointment request.
+    public record AppointmentCreatedDto(
+        int AppointmentId,
+        DateOnly Date,
+        string StartTime,
+        string Status,
+        string Message
+    );
 }
