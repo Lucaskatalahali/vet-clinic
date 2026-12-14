@@ -19,14 +19,21 @@ namespace VetClinic.Controllers
         }
 
         [HttpGet]
+        // GET: Specialties
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
-            var specialties = await _dbContext.Specialties
-                .AsNoTracking()
+            // Project only the fields required by the specialty listing.
+            var model = await _dbContext.Specialties
                 .OrderBy(s => s.Name)
+                .Select(s => new SpecialtyListItemViewModel
+                {
+                    Id = s.Id,
+                    Name = s.Name
+                })
                 .ToListAsync();
 
-            return View(specialties);
+            return View(model);
         }
 
         [HttpGet]

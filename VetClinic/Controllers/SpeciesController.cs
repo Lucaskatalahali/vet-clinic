@@ -19,14 +19,22 @@ namespace VetClinic.Controllers
         }
 
         // GET: Species
+        // GET: Species
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
-            var speciesList = await _dbContext.Species
-                .AsNoTracking()
+            // Include inactive species so administrators can reactivate them.
+            var model = await _dbContext.Species
                 .OrderBy(s => s.Name)
+                .Select(s => new SpeciesListItemViewModel
+                {
+                    Id = s.Id,
+                    Name = s.Name,
+                    IsActive = s.IsActive
+                })
                 .ToListAsync();
 
-            return View(speciesList);
+            return View(model);
         }
 
         // GET: Species/Create

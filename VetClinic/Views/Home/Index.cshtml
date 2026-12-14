@@ -2,12 +2,14 @@
 @model HomeViewModel
 
 @{
-    ViewData["Title"] = "Home";
-
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
     var isAdmin = User.IsInRole("Admin");
     var isVeterinarian = User.IsInRole("Veterinarian");
     var isOwner = User.IsInRole("Owner");
+
+    ViewData["Title"] = isAuthenticated && isAdmin
+        ? "Admin Dashboard"
+        : "Home";
 }
 
 @if (!isAuthenticated)
@@ -29,6 +31,7 @@
                 </p>
 
                 <div class="d-flex flex-wrap gap-3">
+
                     <a asp-area="Identity"
                        asp-page="/Account/Register"
                        class="btn btn-lg fw-semibold px-4"
@@ -41,6 +44,7 @@
                        class="btn btn-lg btn-outline-light px-4">
                         Login
                     </a>
+
                 </div>
             </div>
 
@@ -60,7 +64,7 @@
                     }
                     else
                     {
-                        @* Show all working intervals belonging to the same day. *@
+                        @* Multiple opening intervals may belong to the same day. *@
                         @foreach (var day in Model.OpeningHours.GroupBy(h => h.DayOfWeek))
                         {
                             <div class="d-flex justify-content-between align-items-start
@@ -71,6 +75,7 @@
                                 </span>
 
                                 <div class="text-end text-secondary">
+
                                     @foreach (var interval in day)
                                     {
                                         <div class="text-nowrap">
@@ -79,10 +84,12 @@
                                             @interval.EndTime.ToString("HH:mm")
                                         </div>
                                     }
+
                                 </div>
                             </div>
                         }
                     }
+
                 </div>
             </div>
         </div>
@@ -106,6 +113,7 @@
         else
         {
             <div class="row g-4">
+
                 @foreach (var service in Model.ClinicServices)
                 {
                     <div class="col-12 col-md-6 col-lg-4">
@@ -133,13 +141,16 @@
                                     </span>
 
                                 </div>
+
                             </div>
                         </div>
 
                     </div>
                 }
+
             </div>
         }
+
     </section>
 }
 else
@@ -147,91 +158,252 @@ else
     @* Each role receives its own dashboard and relevant actions. *@
     @if (isAdmin)
     {
-        <section class="mb-5">
+        <section class="mb-5" aria-labelledby="admin-heading">
 
-            <header class="mb-4">
-                <h1 class="h2 fw-bold mb-2" style="color: #2E4A62;">
-                    Administration
-                </h1>
+            <header class="d-flex flex-wrap justify-content-between
+                align-items-center gap-3 mb-4">
 
-                <p class="text-secondary">
-                    Manage clinic operations and appointment requests.
-                </p>
+                <div>
+                    <h1 id="admin-heading"
+                        class="h2 fw-bold mb-1"
+                        style="color: #2E4A62;">
+                        Admin Dashboard
+                    </h1>
+
+                    <p class="text-secondary mb-0">
+                        Overview of clinic operations and appointments.
+                    </p>
+                </div>
+
+                <a asp-controller="Appointments"
+                   asp-action="PendingAppointments"
+                   class="btn fw-semibold px-4 py-2"
+                   style="background-color: #F2B84B; color: #212529;">
+                    Review requests
+                </a>
+
             </header>
 
-            <div class="row g-3">
+            @* Administrative statistics are loaded exclusively for admins. *@
+            @if (Model.AdminDashboard is { } stats)
+            {
+                <div class="row g-3 mb-3">
 
-                <div class="col-12 col-md-4">
-                    <div class="card h-100 border-0 shadow-sm">
-                        <div class="card-body p-4 d-flex flex-column">
+                    @* Pending requests include appointments from all dates. *@
+                    <div class="col-12 col-md-4">
 
-                            <h2 class="h5 fw-semibold"
-                                style="color: #2E4A62;">
-                                Veterinarians
-                            </h2>
+                        <div class="card h-100 border-0 shadow-sm rounded-3"
+                             style="background-color: #2E4A62;">
 
-                            <p class="text-secondary">
-                                Manage professional profiles, specialties
-                                and availability.
-                            </p>
+                            <div class="card-body p-4">
 
-                            <a asp-controller="Veterinarians"
-                               asp-action="List"
-                               class="btn btn-outline-secondary mt-auto align-self-start">
-                                Manage veterinarians
-                            </a>
+                                <h2 class="h6 fw-semibold text-white mb-3">
+                                    Pending requests
+                                </h2>
 
+                                <p class="display-5 fw-bold mb-2"
+                                   style="color: #F2B84B;">
+                                    @stats.PendingAppointmentsCount
+                                </p>
+
+                                <p class="small mb-0"
+                                   style="color: #DCE9EF;">
+                                    Awaiting approval or rejection
+                                </p>
+
+                            </div>
                         </div>
+
                     </div>
+
+                    @* Daily counts use the clinic's local time zone. *@
+                    <div class="col-12 col-md-4">
+
+                        <div class="card h-100 border-0 shadow-sm rounded-3">
+
+                            <div class="card-body p-4"
+                                 style="border-top: 4px solid #1FA39A;">
+
+                                <h2 class="h6 fw-semibold text-secondary mb-3">
+                                    Approved appointments
+                                </h2>
+
+                                <p class="display-5 fw-bold mb-2"
+                                   style="color: #2E4A62;">
+                                    @stats.TodayApprovedAppointmentsCount
+                                </p>
+
+                                <p class="small text-secondary mb-0">
+                                    Scheduled for today
+                                </p>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="col-12 col-md-4">
+
+                        <div class="card h-100 border-0 shadow-sm rounded-3">
+
+                            <div class="card-body p-4"
+                                 style="border-top: 4px solid #1FA39A;">
+
+                                <h2 class="h6 fw-semibold text-secondary mb-3">
+                                    Completed appointments
+                                </h2>
+
+                                <p class="display-5 fw-bold mb-2"
+                                   style="color: #147970;">
+                                    @stats.TodayCompletedAppointmentsCount
+                                </p>
+
+                                <p class="small text-secondary mb-0">
+                                    Scheduled for today
+                                </p>
+
+                            </div>
+                        </div>
+
+                    </div>
+
                 </div>
 
-                <div class="col-12 col-md-4">
-                    <div class="card h-100 border-0 shadow-sm">
-                        <div class="card-body p-4 d-flex flex-column">
+                @* General statistics exclude inactive and archived records. *@
+                <div class="row g-3 mb-4">
 
-                            <h2 class="h5 fw-semibold"
-                                style="color: #2E4A62;">
-                                Clinic services
-                            </h2>
+                    <div class="col-12 col-md-4">
 
-                            <p class="text-secondary">
-                                Manage available services, prices and durations.
-                            </p>
+                        <div class="card h-100 border-0 shadow-sm rounded-3">
 
-                            <a asp-controller="ClinicServices"
-                               asp-action="Index"
-                               class="btn btn-outline-secondary mt-auto align-self-start">
-                                Manage services
-                            </a>
+                            <div class="card-body p-4 d-flex
+                                justify-content-between align-items-center">
 
+                                <h2 class="h6 fw-semibold text-secondary mb-0">
+                                    Active veterinarians
+                                </h2>
+
+                                <span class="h2 fw-bold mb-0"
+                                      style="color: #2E4A62;">
+                                    @stats.ActiveVeterinariansCount
+                                </span>
+
+                            </div>
                         </div>
+
                     </div>
+
+                    <div class="col-12 col-md-4">
+
+                        <div class="card h-100 border-0 shadow-sm rounded-3">
+
+                            <div class="card-body p-4 d-flex
+                                justify-content-between align-items-center">
+
+                                <h2 class="h6 fw-semibold text-secondary mb-0">
+                                    Active pets
+                                </h2>
+
+                                <span class="h2 fw-bold mb-0"
+                                      style="color: #2E4A62;">
+                                    @stats.ActivePetsCount
+                                </span>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="col-12 col-md-4">
+
+                        <div class="card h-100 border-0 shadow-sm rounded-3">
+
+                            <div class="card-body p-4 d-flex
+                                justify-content-between align-items-center">
+
+                                <h2 class="h6 fw-semibold text-secondary mb-0">
+                                    Active services
+                                </h2>
+
+                                <span class="h2 fw-bold mb-0"
+                                      style="color: #2E4A62;">
+                                    @stats.ActiveClinicServicesCount
+                                </span>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+            else
+            {
+                @* Missing statistics must remain distinguishable from zero counts. *@
+                <div class="alert alert-warning" role="alert">
+                    Clinic statistics are currently unavailable.
+                </div>
+            }
+
+            @* Reuse the existing administrative pages. *@
+            <nav class="rounded-3 border p-4"
+                 style="background-color: #F7FBFA;"
+                 aria-labelledby="management-heading">
+
+                <h2 id="management-heading"
+                    class="h5 fw-semibold mb-3"
+                    style="color: #2E4A62;">
+                    Clinic management
+                </h2>
+
+                <div class="d-flex flex-wrap gap-2">
+
+                    <a asp-controller="Veterinarians"
+                       asp-action="List"
+                       class="btn btn-outline-secondary">
+                        Veterinarians
+                    </a>
+
+                    <a asp-controller="ClinicServices"
+                       asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Clinic services
+                    </a>
+
+                    <a asp-controller="ClinicOpeningHours"
+                       asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Opening hours
+                    </a>
+
+                    <a asp-controller="Specialties"
+                       asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Specialties
+                    </a>
+
+                    <a asp-controller="Species"
+                       asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Species
+                    </a>
+
+                    <a asp-controller="Vaccines"
+                       asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Vaccines
+                    </a>
+
+                    <a asp-controller="Appointments"
+                       asp-action="History"
+                       class="btn btn-outline-secondary">
+                        Appointment history
+                    </a>
+
                 </div>
 
-                <div class="col-12 col-md-4">
-                    <div class="card h-100 border-0 shadow-sm">
-                        <div class="card-body p-4 d-flex flex-column">
+            </nav>
 
-                            <h2 class="h5 fw-semibold"
-                                style="color: #2E4A62;">
-                                Opening hours
-                            </h2>
-
-                            <p class="text-secondary">
-                                Configure the clinic's weekly working hours.
-                            </p>
-
-                            <a asp-controller="ClinicOpeningHours"
-                               asp-action="Index"
-                               class="btn btn-outline-secondary mt-auto align-self-start">
-                                Manage opening hours
-                            </a>
-
-                        </div>
-                    </div>
-                </div>
-
-            </div>
         </section>
     }
     else if (isVeterinarian)
@@ -239,13 +411,16 @@ else
         <section class="mb-5">
 
             <header class="mb-4">
-                <h1 class="h2 fw-bold mb-2" style="color: #2E4A62;">
+
+                <h1 class="h2 fw-bold mb-2"
+                    style="color: #2E4A62;">
                     Veterinarian dashboard
                 </h1>
 
                 <p class="text-secondary">
                     Review appointment requests and manage your consultations.
                 </p>
+
             </header>
 
             <div class="d-flex flex-wrap gap-2">
@@ -270,6 +445,7 @@ else
                 </a>
 
             </div>
+
         </section>
     }
     else if (isOwner)
@@ -308,6 +484,7 @@ else
                 </a>
 
             </div>
+
         </section>
     }
 
@@ -371,6 +548,7 @@ else
             @if (Model.Appointments.Count == 0)
             {
                 <div class="bg-white border rounded-3 p-4">
+
                     <p class="text-secondary mb-0">
 
                         @if (isAdmin)
@@ -387,6 +565,7 @@ else
                         }
 
                     </p>
+
                 </div>
             }
             else
@@ -403,6 +582,7 @@ else
                                 </th>
 
                                 <th scope="col">Pet</th>
+
                                 <th scope="col">Service</th>
 
                                 @* Veterinarians only see their own appointments. *@
@@ -412,6 +592,7 @@ else
                                 }
 
                                 <th scope="col">Status</th>
+
                                 <th scope="col" class="text-end pe-3">
                                     Actions
                                 </th>
@@ -419,19 +600,31 @@ else
                         </thead>
 
                         <tbody>
+
                             @foreach (var appointment in Model.Appointments)
                             {
                                 var badgeClass = appointment.Status switch
                                 {
-                                    AppointmentStatus.Pending => "bg-warning text-dark",
-                                    AppointmentStatus.Approved => "bg-primary",
-                                    AppointmentStatus.Completed => "bg-success",
-                                    AppointmentStatus.Rejected => "bg-danger",
-                                    AppointmentStatus.Cancelled => "bg-secondary",
+                                    AppointmentStatus.Pending =>
+                                        "bg-warning text-dark",
+
+                                    AppointmentStatus.Approved =>
+                                        "bg-primary",
+
+                                    AppointmentStatus.Completed =>
+                                        "bg-success",
+
+                                    AppointmentStatus.Rejected =>
+                                        "bg-danger",
+
+                                    AppointmentStatus.Cancelled =>
+                                        "bg-secondary",
+
                                     _ => "bg-secondary"
                                 };
 
                                 <tr>
+
                                     <td class="text-nowrap ps-3">
                                         @appointment.ScheduledFor.ToString("dd/MM/yyyy HH:mm")
                                     </td>
@@ -458,20 +651,26 @@ else
                                     </td>
 
                                     <td class="text-end pe-3">
+
                                         <a asp-controller="Appointments"
                                            asp-action="Details"
                                            asp-route-id="@appointment.Id"
                                            class="btn btn-outline-secondary btn-sm">
                                             Details
                                         </a>
+
                                     </td>
+
                                 </tr>
                             }
+
                         </tbody>
 
                     </table>
+
                 </div>
             }
+
         </section>
     }
 }

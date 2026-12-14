@@ -11,4 +11,13 @@
         TimeOnly StartTime,
         TimeOnly EndTime
     );
+
+    // General clinic statistics and appointment counts for the current clinic day.
+    public record AdminDashboardStatsDto(
+        int ActiveVeterinariansCount,
+        int ActivePetsCount,
+        int ActiveClinicServicesCount,
+        int TodayApprovedAppointmentsCount,
+        int TodayCompletedAppointmentsCount
+    );
 }

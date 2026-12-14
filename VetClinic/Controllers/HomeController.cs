@@ -53,12 +53,37 @@ namespace VetClinic.Controllers
 
             if (User.IsInRole("Admin"))
             {
-                // Show pending requests across all veterinarians.
+                // Administrators can review requests across all veterinarians.
                 var appointments = await _appointmentService.ListForStaffAsync(
                     userId,
                     isAdmin: true,
                     status: AppointmentStatus.Pending);
 
+                var stats = await _dashboardService.GetAdminStatsAsync();
+
+                model.AdminDashboard = new AdminDashboardViewModel
+                {
+                    ActiveVeterinariansCount =
+                        stats.ActiveVeterinariansCount,
+
+                    ActivePetsCount =
+                        stats.ActivePetsCount,
+
+                    ActiveClinicServicesCount =
+                        stats.ActiveClinicServicesCount,
+
+                    // Count all pending requests before limiting the preview.
+                    PendingAppointmentsCount =
+                        appointments.Count,
+
+                    TodayApprovedAppointmentsCount =
+                        stats.TodayApprovedAppointmentsCount,
+
+                    TodayCompletedAppointmentsCount =
+                        stats.TodayCompletedAppointmentsCount
+                };
+
+                // Display only the first five pending requests on the dashboard.
                 model.Appointments = appointments
                     .Take(5)
                     .ToList();
@@ -71,7 +96,8 @@ namespace VetClinic.Controllers
                     status: AppointmentStatus.Approved);
 
                 // Determine today's appointments using the clinic's local date.
-                var today = TimeZoneInfo.ConvertTime(now, clinicTimeZone).Date;
+                var today = TimeZoneInfo.ConvertTime(
+                    now, clinicTimeZone).Date;
 
                 model.Appointments = appointments
                     .Where(a => TimeZoneInfo.ConvertTime(
