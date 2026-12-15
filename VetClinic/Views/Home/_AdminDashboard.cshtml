@@ -1,0 +1,223 @@
+﻿@model HomeViewModel
+
+<section class="mb-5" aria-labelledby="admin-heading">
+
+    <header class="d-flex flex-wrap justify-content-between
+        align-items-center gap-3 mb-4">
+
+        <div>
+
+            <h1 id="admin-heading"
+                class="h2 fw-bold mb-1">
+                Admin Dashboard
+            </h1>
+
+            <p class="text-secondary mb-0">
+                Overview of clinic operations and appointments.
+            </p>
+
+        </div>
+
+        <a asp-controller="Appointments"
+           asp-action="PendingAppointments"
+           class="btn btn-clinic-action px-4 py-2">
+            Review requests
+        </a>
+
+    </header>
+
+    @* Administrative statistics are loaded exclusively for administrators. *@
+    @if (Model.AdminDashboard is { } stats)
+    {
+        <div class="row g-3 mb-3">
+
+            <div class="col-12 col-md-4">
+
+                <div class="clinic-card p-4"
+                     style="background-color: var(--clinic-primary);">
+
+                    <h2 class="h6 fw-semibold text-white mb-3">
+                        Pending requests
+                    </h2>
+
+                    <p class="display-5 fw-bold mb-2"
+                       style="color: var(--clinic-action);">
+                        @stats.PendingAppointmentsCount
+                    </p>
+
+                    <p class="small mb-0" style="color: #DCE9EF;">
+                        Awaiting approval or rejection
+                    </p>
+
+                </div>
+
+            </div>
+
+            @* Daily statistics use the clinic's local date. *@
+            <div class="col-12 col-md-4">
+
+                <div class="clinic-card p-4"
+                     style="border-top: 4px solid var(--clinic-secondary);">
+
+                    <h2 class="h6 fw-semibold text-secondary mb-3">
+                        Approved appointments
+                    </h2>
+
+                    <p class="display-5 fw-bold mb-2"
+                       style="color: var(--clinic-primary);">
+                        @stats.TodayApprovedAppointmentsCount
+                    </p>
+
+                    <p class="small text-secondary mb-0">
+                        Scheduled for today
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-12 col-md-4">
+
+                <div class="clinic-card p-4"
+                     style="border-top: 4px solid var(--clinic-secondary);">
+
+                    <h2 class="h6 fw-semibold text-secondary mb-3">
+                        Completed appointments
+                    </h2>
+
+                    <p class="display-5 fw-bold mb-2"
+                       style="color: var(--clinic-secondary-dark);">
+                        @stats.TodayCompletedAppointmentsCount
+                    </p>
+
+                    <p class="small text-secondary mb-0">
+                        Scheduled for today
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        @* Inactive and archived records are excluded from these totals. *@
+        <div class="row g-3 mb-4">
+
+            <div class="col-12 col-md-4">
+
+                <div class="clinic-card p-4 d-flex
+                    justify-content-between align-items-center">
+
+                    <h2 class="h6 fw-semibold text-secondary mb-0">
+                        Active veterinarians
+                    </h2>
+
+                    <span class="h2 fw-bold mb-0">
+                        @stats.ActiveVeterinariansCount
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="col-12 col-md-4">
+
+                <div class="clinic-card p-4 d-flex
+                    justify-content-between align-items-center">
+
+                    <h2 class="h6 fw-semibold text-secondary mb-0">
+                        Active pets
+                    </h2>
+
+                    <span class="h2 fw-bold mb-0">
+                        @stats.ActivePetsCount
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="col-12 col-md-4">
+
+                <div class="clinic-card p-4 d-flex
+                    justify-content-between align-items-center">
+
+                    <h2 class="h6 fw-semibold text-secondary mb-0">
+                        Active services
+                    </h2>
+
+                    <span class="h2 fw-bold mb-0">
+                        @stats.ActiveClinicServicesCount
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning" role="alert">
+            Clinic statistics are currently unavailable.
+        </div>
+    }
+
+    @* Quick access to existing administrative pages. *@
+    <nav class="clinic-panel"
+         aria-labelledby="management-heading">
+
+        <h2 id="management-heading"
+            class="h5 fw-semibold mb-3">
+            Clinic management
+        </h2>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <a asp-controller="Veterinarians"
+               asp-action="List"
+               class="btn btn-outline-secondary">
+                Veterinarians
+            </a>
+
+            <a asp-controller="ClinicServices"
+               asp-action="Index"
+               class="btn btn-outline-secondary">
+                Clinic services
+            </a>
+
+            <a asp-controller="ClinicOpeningHours"
+               asp-action="Index"
+               class="btn btn-outline-secondary">
+                Opening hours
+            </a>
+
+            <a asp-controller="Specialties"
+               asp-action="Index"
+               class="btn btn-outline-secondary">
+                Specialties
+            </a>
+
+            <a asp-controller="Species"
+               asp-action="Index"
+               class="btn btn-outline-secondary">
+                Species
+            </a>
+
+            <a asp-controller="Vaccines"
+               asp-action="Index"
+               class="btn btn-outline-secondary">
+                Vaccines
+            </a>
+
+            <a asp-controller="Appointments"
+               asp-action="History"
+               class="btn btn-outline-secondary">
+                Appointment history
+            </a>
+
+        </div>
+
+    </nav>
+
+</section>

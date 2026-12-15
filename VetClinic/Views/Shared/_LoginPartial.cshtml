@@ -2,28 +2,70 @@
 @using VetClinic.Models
 @inject SignInManager<User> SignInManager
 
-<ul class="navbar-nav align-items-lg-center gap-lg-2">
+@{
+    var accountRole = User.IsInRole("Admin")
+        ? "Administrator"
+        : User.IsInRole("Veterinarian")
+            ? "Veterinarian"
+            : User.IsInRole("Owner")
+                ? "Pet owner"
+                : "User";
+}
+
+<ul class="navbar-nav align-items-lg-center gap-lg-2 clinic-account">
 
     @if (SignInManager.IsSignedIn(User))
     {
         <li class="nav-item dropdown">
 
-            <button class="nav-link dropdown-toggle btn fw-semibold"
+            <button class="nav-link dropdown-toggle btn
+                d-flex align-items-center gap-2"
                     type="button"
                     id="accountDropdown"
                     data-bs-toggle="dropdown"
-                    aria-expanded="false"
-                    style="color: #2E4A62;">
-                My account
+                    aria-expanded="false">
+
+                <span class="account-avatar">
+
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         width="19"
+                         height="19"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <circle cx="12" cy="8" r="4" />
+
+                        <path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2" />
+
+                    </svg>
+
+                </span>
+
+                <span class="fw-semibold">
+                    My account
+                </span>
+
             </button>
 
-            <ul class="dropdown-menu dropdown-menu-end shadow-sm"
+            <ul class="dropdown-menu dropdown-menu-end account-menu"
                 aria-labelledby="accountDropdown">
 
-                <li>
-                    <span class="dropdown-item-text small text-secondary">
+                @* Display the current account and its primary role. *@
+                <li class="px-3 py-2">
+
+                    <div class="fw-semibold">
+                        @accountRole
+                    </div>
+
+                    <span class="account-email small">
                         @User.Identity?.Name
                     </span>
+
                 </li>
 
                 <li>
@@ -31,23 +73,28 @@
                 </li>
 
                 <li>
+
                     <a class="dropdown-item"
                        asp-area="Identity"
                        asp-page="/Account/Manage/Index">
                         Account settings
                     </a>
+
                 </li>
 
                 <li>
+
                     <a class="dropdown-item"
                        asp-area="Identity"
                        asp-page="/Account/Manage/ChangePassword">
                         Change password
                     </a>
+
                 </li>
 
-                @* Allow owners to generate credentials for local MCP testing. *@
+                @* Token generation is available only during local development. *@
                 <environment include="Development">
+
                     @if (User.IsInRole("Owner"))
                     {
                         <li>
@@ -55,11 +102,13 @@
                         </li>
 
                         <li>
+
                             <form asp-area=""
                                   asp-controller="McpAuth"
                                   asp-action="GenerateToken"
                                   method="post"
-                                  target="_blank">
+                                  target="_blank"
+                                  rel="noopener">
 
                                 <button type="submit"
                                         class="dropdown-item">
@@ -67,16 +116,19 @@
                                 </button>
 
                             </form>
+
                         </li>
                     }
+
                 </environment>
 
                 <li>
                     <hr class="dropdown-divider" />
                 </li>
 
-                @* Logout requires a POST request. *@
+                @* Logout must be submitted through a POST request. *@
                 <li>
+
                     <form asp-area="Identity"
                           asp-page="/Account/Logout"
                           asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })"
@@ -88,29 +140,34 @@
                         </button>
 
                     </form>
+
                 </li>
 
             </ul>
+
         </li>
     }
     else
     {
         <li class="nav-item">
+
             <a class="nav-link fw-semibold"
                asp-area="Identity"
-               asp-page="/Account/Login"
-               style="color: #2E4A62;">
+               asp-page="/Account/Login">
                 Login
             </a>
+
         </li>
 
         <li class="nav-item">
-            <a class="btn text-white px-4"
+
+            <a class="btn btn-clinic-primary px-4"
                asp-area="Identity"
-               asp-page="/Account/Register"
-               style="background-color: #2E4A62;">
+               asp-page="/Account/Register">
                 Register
             </a>
+
         </li>
     }
+
 </ul>

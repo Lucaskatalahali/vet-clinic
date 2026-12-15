@@ -1,0 +1,40 @@
+﻿@model HomeViewModel
+
+<section class="mb-5">
+
+    <header class="mb-4">
+
+        <h1 class="h2 fw-bold mb-2">
+            Veterinarian dashboard
+        </h1>
+
+        <p class="text-secondary">
+            Review appointment requests and manage your consultations.
+        </p>
+
+    </header>
+
+    @* Navigation to the veterinarian's appointment management pages. *@
+    <div class="d-flex flex-wrap gap-2">
+
+        <a asp-controller="Appointments"
+           asp-action="PendingAppointments"
+           class="btn btn-clinic-primary px-3">
+            Pending appointments
+        </a>
+
+        <a asp-controller="Appointments"
+           asp-action="ApprovedAppointments"
+           class="btn btn-outline-secondary">
+            Approved appointments
+        </a>
+
+        <a asp-controller="Appointments"
+           asp-action="History"
+           class="btn btn-outline-secondary">
+            Appointment history
+        </a>
+
+    </div>
+
+</section>

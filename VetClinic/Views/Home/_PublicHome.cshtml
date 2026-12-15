@@ -1,0 +1,345 @@
+﻿@model HomeViewModel
+
+@* Main presentation of the clinic. *@
+<section class="public-hero" aria-labelledby="hero-heading">
+
+    <div class="row align-items-center g-0">
+
+        <div class="col-lg-6">
+
+            <div class="public-hero-content">
+
+                <span class="public-eyebrow">
+                    VETERINARY CARE
+                </span>
+
+                <h1 id="hero-heading" class="public-hero-title">
+                    Better care for
+                    <span>your pets.</span>
+                </h1>
+
+                <p class="public-hero-description">
+                    From routine check-ups to vaccinations, take care
+                    of your pet's health with appointments and medical
+                    records in one place.
+                </p>
+
+                <div class="d-flex flex-wrap gap-3">
+
+                    <a asp-area="Identity"
+                       asp-page="/Account/Register"
+                       class="btn btn-clinic-action px-4 py-3">
+                        Create an account
+                    </a>
+
+                    <a href="#services"
+                       class="btn btn-outline-primary px-4 py-3">
+                        Explore services
+                    </a>
+
+                </div>
+
+                <p class="public-login-text">
+
+                    Already have an account?
+
+                    <a asp-area="Identity"
+                       asp-page="/Account/Login"
+                       class="fw-semibold">
+                        Log in
+                    </a>
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-6">
+
+            <div class="public-hero-image">
+
+                <img src="~/images/veterinarian-dog.jpg"
+                     asp-append-version="true"
+                     alt="Veterinarian examining a golden retriever"
+                     fetchpriority="high" />
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+@* Only active services are supplied by DashboardService. *@
+<section id="services"
+         class="public-section"
+         aria-labelledby="services-heading">
+
+    <header class="public-section-header">
+
+        <span class="public-eyebrow">
+            WHAT WE OFFER
+        </span>
+
+        <h2 id="services-heading" class="public-section-title">
+            Our veterinary services
+        </h2>
+
+        <p class="public-section-description">
+            Explore our available services, appointment durations and prices.
+        </p>
+
+    </header>
+
+    @if (Model.ClinicServices.Count == 0)
+    {
+        <div class="clinic-panel text-center">
+
+            <p class="text-secondary mb-0">
+                No services are currently available.
+            </p>
+
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+
+            @foreach (var service in Model.ClinicServices)
+            {
+                <div class="col-12 col-md-6 col-lg-4">
+
+                    <article class="public-service-card">
+
+                        <div class="public-service-icon">
+
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                 width="26"
+                                 height="26"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.8"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round"
+                                 aria-hidden="true">
+
+                                <path d="M12 21
+                                C8 17 3 14 3 8
+                                A5 5 0 0 1 12 5
+                                A5 5 0 0 1 21 8
+                                C21 14 16 17 12 21Z" />
+
+                                <path d="M7 11h3l2-4 2 8 2-4h2" />
+
+                            </svg>
+
+                        </div>
+
+                        <h3 class="public-service-title">
+                            @service.Name
+                        </h3>
+
+                        <div class="public-service-details">
+
+                            <span class="d-flex align-items-center gap-2">
+
+                                <svg xmlns="http://www.w3.org/2000/svg"
+                                     width="17"
+                                     height="17"
+                                     viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="1.8"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round"
+                                     aria-hidden="true">
+
+                                    <circle cx="12" cy="12" r="9" />
+
+                                    <path d="M12 7v5l3 2" />
+
+                                </svg>
+
+                                @service.DurationMinutes min
+
+                            </span>
+
+                            <span class="public-service-price">
+
+                                @(service.Price == 0
+                                    ? "Free"
+                                    : $"{service.Price:N2} TRY")
+
+                            </span>
+
+                        </div>
+
+                    </article>
+
+                </div>
+            }
+
+        </div>
+    }
+
+</section>
+
+@* Opening hours are loaded dynamically from the clinic schedule. *@
+<section id="opening-hours"
+         class="public-section"
+         aria-labelledby="opening-heading">
+
+    <div class="public-opening-panel">
+
+        <div class="row align-items-center g-5">
+
+            <div class="col-lg-5">
+
+                <span class="public-eyebrow">
+                    PLAN YOUR VISIT
+                </span>
+
+                <h2 id="opening-heading"
+                    class="public-section-title">
+                    Opening hours
+                </h2>
+
+                <p class="public-section-description">
+                    Check our weekly opening hours before scheduling
+                    your pet's next visit.
+                </p>
+
+                <p class="text-secondary mb-4">
+                    Appointment availability depends on the selected
+                    service and veterinarian.
+                </p>
+
+                <a asp-area="Identity"
+                   asp-page="/Account/Login"
+                   asp-route-returnUrl="@Url.Action("Create", "Appointments")"
+                   class="btn btn-clinic-primary px-4 py-2">
+
+                    Book an appointment
+
+                </a>
+
+            </div>
+
+            <div class="col-lg-7">
+
+                <div class="public-hours-card">
+
+                    @if (Model.OpeningHours.Count == 0)
+                    {
+                        <p class="text-secondary mb-0">
+                            Opening hours are currently unavailable.
+                        </p>
+                    }
+                    else
+                    {
+                        @* Display all seven days and preserve multiple
+                           opening intervals belonging to the same day. *@
+                        var days = new[]
+                        {
+                            DayOfWeek.Monday,
+                            DayOfWeek.Tuesday,
+                            DayOfWeek.Wednesday,
+                            DayOfWeek.Thursday,
+                            DayOfWeek.Friday,
+                            DayOfWeek.Saturday,
+                            DayOfWeek.Sunday
+                        };
+
+                        var hoursByDay = Model.OpeningHours
+                            .ToLookup(h => h.DayOfWeek);
+
+                        <dl class="mb-0">
+
+                            @foreach (var day in days)
+                            {
+                                var intervals = hoursByDay[day];
+
+                                <div class="public-hours-row">
+
+                                    <dt class="public-hours-day">
+                                        @day
+                                    </dt>
+
+                                    <dd class="public-hours-time">
+
+                                        @if (intervals.Any())
+                                        {
+                                            @foreach (var interval in intervals)
+                                            {
+                                                <span class="text-nowrap">
+
+                                                    @interval.StartTime.ToString("HH:mm")
+                                                    –
+                                                    @interval.EndTime.ToString("HH:mm")
+
+                                                </span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="public-hours-closed">
+                                                Closed
+                                            </span>
+                                        }
+
+                                    </dd>
+
+                                </div>
+                            }
+
+                        </dl>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+@* Encourage visitors to register as pet owners. *@
+<section class="public-cta" aria-labelledby="cta-heading">
+
+    <div class="row align-items-center g-4">
+
+        <div class="col-lg-8">
+
+            <h2 id="cta-heading" class="public-cta-title">
+                Your pet's health, all in one place.
+            </h2>
+
+            <p class="public-cta-description">
+                Register your pets, schedule appointments and keep
+                track of upcoming vaccinations.
+            </p>
+
+        </div>
+
+        <div class="col-lg-4 text-lg-end">
+
+            <a asp-area="Identity"
+               asp-page="/Account/Register"
+               class="btn btn-clinic-action px-4 py-3">
+
+                Get started
+
+                <span aria-hidden="true">→</span>
+
+            </a>
+
+        </div>
+
+    </div>
+
+</section>

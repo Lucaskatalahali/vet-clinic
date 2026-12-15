@@ -2,11 +2,34 @@
 @using VetClinic.Models
 @inject UserManager<User> UserManager
 
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+
+    var isAdmin = User.IsInRole("Admin");
+    var isVeterinarian = User.IsInRole("Veterinarian");
+    var isOwner = User.IsInRole("Owner");
+
+    // Identify the current navigation section.
+    var isHome = currentController == "Home" && currentAction == "Index";
+
+    var isClinicManagement = currentController is
+        "ClinicServices" or
+        "Specialties" or
+        "Species" or
+        "Vaccines" or
+        "ClinicOpeningHours";
+}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <meta name="theme-color" content="#2E4A62" />
 
     <title>@ViewData["Title"] - VetClinic</title>
 
@@ -16,29 +39,74 @@
           href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
 
     <link rel="stylesheet"
-          href="~/css/site.css"
+          href="~/VetClinic.styles.css"
           asp-append-version="true" />
 
     <link rel="stylesheet"
-          href="~/VetClinic.styles.css"
+          href="~/css/site.css"
           asp-append-version="true" />
 </head>
 
 <body class="d-flex flex-column min-vh-100">
 
+    <a href="#main-content" class="skip-link">
+        Skip to main content
+    </a>
+
     <header>
-        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm">
+
+        <nav class="navbar navbar-expand-lg navbar-light clinic-navbar"
+             aria-label="Main navigation">
+
             <div class="container">
 
-                <a class="navbar-brand fw-bold fs-4"
+                @* Inline SVG keeps the clinic logo independent of icon libraries. *@
+                <a class="navbar-brand"
                    asp-area=""
                    asp-controller="Home"
                    asp-action="Index"
-                   style="color: #2E4A62;">
-                    Vet<span style="color: #1FA39A;">Clinic</span>
+                   aria-label="VetClinic home">
+
+                    <span class="clinic-logo">
+
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             width="27"
+                             height="27"
+                             viewBox="0 0 32 32"
+                             fill="currentColor"
+                             aria-hidden="true">
+
+                            <ellipse cx="6" cy="13"
+                                     rx="3" ry="4"
+                                     transform="rotate(-25 6 13)" />
+
+                            <ellipse cx="12" cy="7"
+                                     rx="3" ry="4" />
+
+                            <ellipse cx="20" cy="7"
+                                     rx="3" ry="4" />
+
+                            <ellipse cx="26" cy="13"
+                                     rx="3" ry="4"
+                                     transform="rotate(25 26 13)" />
+
+                            <path d="M16 14
+                                     C12 14 9 18 7 22
+                                     C5 26 8 29 12 28
+                                     L16 27
+                                     L20 28
+                                     C24 29 27 26 25 22
+                                     C23 18 20 14 16 14Z" />
+
+                        </svg>
+
+                    </span>
+
+                    <span>Vet<span class="clinic-brand-accent">Clinic</span></span>
+
                 </a>
 
-                @* Collapse navigation on smaller screens. *@
+                @* Collapse the navigation on smaller screens. *@
                 <button class="navbar-toggler"
                         type="button"
                         data-bs-toggle="collapse"
@@ -46,99 +114,123 @@
                         aria-controls="mainNavbar"
                         aria-expanded="false"
                         aria-label="Toggle navigation">
+
                     <span class="navbar-toggler-icon"></span>
+
                 </button>
 
                 <div class="collapse navbar-collapse" id="mainNavbar">
 
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-2">
+                    <ul class="navbar-nav me-auto align-items-lg-center gap-lg-1">
 
                         <li class="nav-item">
-                            <a class="nav-link"
+
+                            <a class="nav-link @(isHome ? "active" : "")"
                                asp-area=""
                                asp-controller="Home"
-                               asp-action="Index">
-                                Home
+                               asp-action="Index"
+                               aria-current="@(isHome ? "page" : null)">
+
+                                @(isAdmin || isVeterinarian ? "Dashboard" : "Home")
+
                             </a>
+
                         </li>
 
                         @* Pet owner navigation. *@
-                        @if (User.IsInRole("Owner"))
+                        @if (isOwner)
                         {
                             <li class="nav-item">
-                                <a class="nav-link"
+
+                                <a class="nav-link @(currentController == "Pets" ? "active" : "")"
                                    asp-area=""
                                    asp-controller="Pets"
                                    asp-action="Index">
                                     My pets
                                 </a>
+
                             </li>
 
                             <li class="nav-item">
-                                <a class="nav-link"
+
+                                <a class="nav-link @(currentController == "Appointments"
+                                    && currentAction != "Create" ? "active" : "")"
                                    asp-area=""
                                    asp-controller="Appointments"
                                    asp-action="MyAppointments">
                                     My appointments
                                 </a>
+
                             </li>
 
-                            <li class="nav-item">
-                                <a class="btn fw-semibold px-3"
+                            <li class="nav-item ms-lg-2">
+
+                                <a class="btn btn-clinic-action px-3"
                                    asp-area=""
                                    asp-controller="Appointments"
-                                   asp-action="Create"
-                                   style="background-color: #F2B84B; color: #212529;">
+                                   asp-action="Create">
                                     Book appointment
                                 </a>
+
                             </li>
                         }
 
                         @* Veterinarians share their primary key with the Identity user. *@
-                        @if (User.IsInRole("Veterinarian"))
+                        @if (isVeterinarian)
                         {
                             <li class="nav-item">
-                                <a class="nav-link"
+
+                                <a class="nav-link @(currentController == "Veterinarians"
+                                    && !isAdmin ? "active" : "")"
                                    asp-area=""
                                    asp-controller="Veterinarians"
                                    asp-action="Details"
                                    asp-route-id="@UserManager.GetUserId(User)">
                                     My profile
                                 </a>
+
                             </li>
                         }
 
-                        @* Shared appointment management navigation. *@
-                        @if (User.IsInRole("Admin") || User.IsInRole("Veterinarian"))
+                        @* Appointment management is shared by administrators and veterinarians. *@
+                        @if (isAdmin || isVeterinarian)
                         {
                             <li class="nav-item dropdown">
-                                <button class="nav-link dropdown-toggle btn"
+
+                                <button class="nav-link dropdown-toggle btn
+                                        @(currentController == "Appointments" ? "active" : "")"
                                         type="button"
                                         id="appointmentsDropdown"
                                         data-bs-toggle="dropdown"
                                         aria-expanded="false">
+
                                     Appointments
+
                                 </button>
 
-                                <ul class="dropdown-menu shadow-sm"
+                                <ul class="dropdown-menu"
                                     aria-labelledby="appointmentsDropdown">
 
                                     <li>
+
                                         <a class="dropdown-item"
                                            asp-area=""
                                            asp-controller="Appointments"
                                            asp-action="PendingAppointments">
                                             Pending appointments
                                         </a>
+
                                     </li>
 
                                     <li>
+
                                         <a class="dropdown-item"
                                            asp-area=""
                                            asp-controller="Appointments"
                                            asp-action="ApprovedAppointments">
                                             Approved appointments
                                         </a>
+
                                     </li>
 
                                     <li>
@@ -146,76 +238,95 @@
                                     </li>
 
                                     <li>
+
                                         <a class="dropdown-item"
                                            asp-area=""
                                            asp-controller="Appointments"
                                            asp-action="History">
                                             Appointment history
                                         </a>
+
                                     </li>
 
                                 </ul>
+
                             </li>
                         }
 
-                        @* Clinic administration. *@
-                        @if (User.IsInRole("Admin"))
+                        @* Administrative navigation. *@
+                        @if (isAdmin)
                         {
                             <li class="nav-item">
-                                <a class="nav-link"
+
+                                <a class="nav-link @(currentController == "Veterinarians"
+                                    || currentController == "VeterinarianAvailability"
+                                    ? "active" : "")"
                                    asp-area=""
                                    asp-controller="Veterinarians"
                                    asp-action="List">
                                     Veterinarians
                                 </a>
+
                             </li>
 
                             <li class="nav-item dropdown">
-                                <button class="nav-link dropdown-toggle btn"
+
+                                <button class="nav-link dropdown-toggle btn
+                                        @(isClinicManagement ? "active" : "")"
                                         type="button"
                                         id="clinicDropdown"
                                         data-bs-toggle="dropdown"
                                         aria-expanded="false">
+
                                     Clinic management
+
                                 </button>
 
-                                <ul class="dropdown-menu shadow-sm"
+                                <ul class="dropdown-menu"
                                     aria-labelledby="clinicDropdown">
 
                                     <li>
+
                                         <a class="dropdown-item"
                                            asp-area=""
                                            asp-controller="ClinicServices"
                                            asp-action="Index">
                                             Clinic services
                                         </a>
+
                                     </li>
 
                                     <li>
+
                                         <a class="dropdown-item"
                                            asp-area=""
                                            asp-controller="Specialties"
                                            asp-action="Index">
                                             Specialties
                                         </a>
+
                                     </li>
 
                                     <li>
+
                                         <a class="dropdown-item"
                                            asp-area=""
                                            asp-controller="Species"
                                            asp-action="Index">
                                             Species
                                         </a>
+
                                     </li>
 
                                     <li>
+
                                         <a class="dropdown-item"
                                            asp-area=""
                                            asp-controller="Vaccines"
                                            asp-action="Index">
                                             Vaccines
                                         </a>
+
                                     </li>
 
                                     <li>
@@ -223,15 +334,18 @@
                                     </li>
 
                                     <li>
+
                                         <a class="dropdown-item"
                                            asp-area=""
                                            asp-controller="ClinicOpeningHours"
                                            asp-action="Index">
                                             Opening hours
                                         </a>
+
                                     </li>
 
                                 </ul>
+
                             </li>
                         }
 
@@ -242,36 +356,52 @@
                 </div>
             </div>
         </nav>
+
     </header>
 
-    <main class="container flex-grow-1 py-4" role="main">
+    <main id="main-content"
+          class="container flex-grow-1 clinic-main">
+
         @RenderBody()
+
     </main>
 
-    <footer class="mt-auto py-4 text-white"
-            style="background-color: #2E4A62;">
+    @* Flexbox keeps the footer at the bottom of short pages. *@
+    <footer class="clinic-footer mt-auto">
 
-        <div class="container d-flex flex-wrap justify-content-between
-            align-items-center gap-2">
+        <div class="container d-flex flex-column flex-sm-row
+                    justify-content-between align-items-center gap-3">
 
-            <span>
-                &copy; @DateTime.UtcNow.Year VetClinic
-            </span>
+            <div class="d-flex flex-wrap justify-content-center
+                        align-items-center gap-3">
+
+                <span class="clinic-footer-brand">
+                    VetClinic
+                </span>
+
+                <span>
+                    &copy; @DateTime.UtcNow.Year VetClinic
+                </span>
+
+            </div>
 
             <a asp-area=""
                asp-controller="Home"
-               asp-action="Privacy"
-               class="text-white text-decoration-none">
-                Privacy
+               asp-action="Privacy">
+                Privacy policy
             </a>
 
         </div>
+
     </footer>
 
-    @* Load jQuery before rendering individual page scripts. *@
+    @* jQuery must be available before individual validation scripts. *@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script src="~/js/site.js"
+            asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
 

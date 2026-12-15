@@ -1,0 +1,38 @@
+﻿@model HomeViewModel
+
+<section class="rounded-4 p-4 p-md-5 mb-5"
+         style="background-color: var(--clinic-primary);">
+
+    <h1 class="h2 fw-bold text-white mb-3">
+        Welcome to VetClinic
+    </h1>
+
+    <p class="mb-4" style="color: #DCE9EF;">
+        Manage your pets, check their vaccination records
+        and schedule their next appointment.
+    </p>
+
+    @* Quick access to the owner's most common actions. *@
+    <div class="d-flex flex-wrap gap-3">
+
+        <a asp-controller="Appointments"
+           asp-action="Create"
+           class="btn btn-clinic-action px-4">
+            Book appointment
+        </a>
+
+        <a asp-controller="Pets"
+           asp-action="Index"
+           class="btn btn-outline-light px-4">
+            My pets
+        </a>
+
+        <a asp-controller="Pets"
+           asp-action="Create"
+           class="btn btn-outline-light px-4">
+            Register a pet
+        </a>
+
+    </div>
+
+</section>
