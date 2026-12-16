@@ -2,74 +2,238 @@
 
 @{
     ViewData["Title"] = "Complete appointment";
+
     var appointment = Model.Appointment;
 }
 
-<section class="py-3" style="max-width: 42rem;">
-    <h1 class="h3 fw-semibold mb-1" style="color: #2E4A62;">
-        Complete appointment
-    </h1>
+<section class="booking-page" aria-labelledby="completion-heading">
 
-    <p class="text-secondary mb-4">
-        @appointment.PetName · @appointment.ServiceNameAtBooking ·
-        @appointment.ScheduledFor.ToString("dd/MM/yyyy HH:mm")
-    </p>
+    <header class="booking-header">
 
-    @* The owner's original note is displayed as text and cannot be edited here. *@
-    <h2 class="h5">Owner’s note</h2>
-    <p class="text-break mb-4" style="white-space: pre-line;">@(appointment.OwnerNote ?? "No note provided.")</p>
-
-    <form asp-action="Complete" asp-route-id="@appointment.Id" method="post">
-        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-
-        <div class="mb-4">
-            <label asp-for="ExaminationNote" class="form-label fw-semibold"></label>
-            <textarea asp-for="ExaminationNote"
-                      class="form-control"
-                      rows="5"
-                      maxlength="700"
-                      aria-describedby="examination-note-error"></textarea>
-            <span asp-validation-for="ExaminationNote"
-                  id="examination-note-error"
-                  class="text-danger small"></span>
+        <div class="booking-icon" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="28"
+                 height="28"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+                <rect x="5" y="4" width="14" height="17" rx="2" />
+                <rect x="9" y="2" width="6" height="4" rx="1" />
+                <path d="m9 14 2 2 4-5" />
+            </svg>
         </div>
 
-        @if (Model.Appointment.RequiresVaccinationRecord)
-        {
-            <fieldset class="mb-4">
-                <legend class="h5 mb-3">Vaccination</legend>
-
-                <div class="mb-3">
-                    <label asp-for="VaccineId" class="form-label fw-semibold"></label>
-                    <select asp-for="VaccineId"
-                            asp-items="Model.VaccineOptions"
-                            class="form-select"
-                            required>
-                        <option value="">Select the vaccine administered</option>
-                    </select>
-                    <span asp-validation-for="VaccineId" class="text-danger small"></span>
-                </div>
-
-                <div>
-                    <label asp-for="NextDoseDate" class="form-label fw-semibold"></label>
-                    <input asp-for="NextDoseDate" type="date" class="form-control" />
-                    <span asp-validation-for="NextDoseDate" class="text-danger small"></span>
-                </div>
-            </fieldset>
-        }
-
-        <div class="d-flex gap-2">
-            <button type="submit" class="btn text-white" style="background-color: #2E4A62;">
+        <div>
+            <h1 id="completion-heading" class="booking-title">
                 Complete appointment
-            </button>
+            </h1>
 
-            <a asp-action="Details"
-               asp-route-id="@appointment.Id"
-               class="btn btn-outline-secondary">
-                Cancel
-            </a>
+            <p class="booking-description">
+                Record the consultation details and complete this appointment.
+            </p>
         </div>
-    </form>
+
+    </header>
+
+    @* Display the appointment information without allowing modifications. *@
+    <section class="clinic-panel appointment-overview mb-4"
+             aria-labelledby="patient-heading">
+
+        <div class="appointment-patient-header">
+
+            <div class="appointment-patient-icon" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="26"
+                     height="26"
+                     viewBox="0 0 24 24"
+                     fill="currentColor">
+                    <ellipse cx="5" cy="9" rx="2.2" ry="2.8" />
+                    <ellipse cx="10" cy="5" rx="2.2" ry="2.8" />
+                    <ellipse cx="16" cy="5.5" rx="2.2" ry="2.8" />
+                    <ellipse cx="20" cy="10" rx="2.2" ry="2.8" />
+                    <path d="M12 10C9 10 5 15 5 18
+                    C5 21 8 22 12 20
+                    C16 22 19 21 19 18
+                    C19 15 15 10 12 10Z" />
+                </svg>
+            </div>
+
+            <div>
+                <h2 id="patient-heading" class="appointment-patient-name">
+                    @appointment.PetName
+                </h2>
+
+                <p class="appointment-service-name mb-0">
+                    @appointment.ServiceNameAtBooking
+                </p>
+            </div>
+
+        </div>
+
+        <dl class="row g-3 mb-0 mt-2">
+
+            <div class="col-6 col-md-4">
+                <dt class="appointment-detail-label">
+                    Date
+                </dt>
+
+                <dd class="appointment-detail-value mb-0">
+                    @appointment.ScheduledFor.ToString("dd/MM/yyyy")
+                </dd>
+            </div>
+
+            <div class="col-6 col-md-4">
+                <dt class="appointment-detail-label">
+                    Time
+                </dt>
+
+                <dd class="appointment-detail-value mb-0">
+                    @appointment.ScheduledFor.ToString("HH:mm")
+                </dd>
+            </div>
+
+            <div class="col-12 col-md-4">
+                <dt class="appointment-detail-label">
+                    Duration
+                </dt>
+
+                <dd class="appointment-detail-value mb-0">
+                    @appointment.DurationMinutes minutes
+                </dd>
+            </div>
+
+        </dl>
+
+    </section>
+
+    @* The owner's original note remains read-only. *@
+    <section class="clinic-panel appointment-notes mb-4"
+             aria-labelledby="owner-note-heading">
+
+        <h2 id="owner-note-heading" class="appointment-section-title">
+            Owner’s note
+        </h2>
+
+        <p class="appointment-note-content text-break mb-0">@(appointment.OwnerNote ?? "No note provided.")</p>
+
+    </section>
+
+    <div class="clinic-panel booking-panel">
+
+        <form asp-action="Complete"
+              asp-route-id="@appointment.Id"
+              method="post">
+
+            @* Display business rule errors returned by the appointment service. *@
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"
+                 role="alert">
+            </div>
+
+            <div class="mb-4">
+
+                <label asp-for="ExaminationNote"
+                       class="form-label fw-semibold">
+                </label>
+
+                <textarea asp-for="ExaminationNote"
+                          class="form-control"
+                          rows="5"
+                          maxlength="700"
+                          placeholder="Describe the examination, findings and recommendations..."
+                          aria-describedby="examination-note-help examination-note-error"></textarea>
+
+                <div id="examination-note-help" class="form-text">
+                    Maximum 700 characters.
+                </div>
+
+                <span asp-validation-for="ExaminationNote"
+                      id="examination-note-error"
+                      class="text-danger small">
+                </span>
+
+            </div>
+
+            @* Vaccination fields are required only for applicable clinic services. *@
+            @if (appointment.RequiresVaccinationRecord)
+            {
+                <fieldset class="border-top pt-4 mb-4">
+
+                    <legend class="appointment-section-title mb-2">
+                        Vaccination
+                    </legend>
+
+                    <p class="text-secondary small mb-4">
+                        The administered vaccine will be added to the pet’s
+                        vaccination history when the appointment is completed.
+                    </p>
+
+                    <div class="row g-3">
+
+                        <div class="col-12 col-md-7">
+
+                            <label asp-for="VaccineId"
+                                   class="form-label fw-semibold">
+                            </label>
+
+                            <select asp-for="VaccineId"
+                                    asp-items="Model.VaccineOptions"
+                                    class="form-select"
+                                    required>
+                                <option value="">
+                                    Select the vaccine administered
+                                </option>
+                            </select>
+
+                            <span asp-validation-for="VaccineId"
+                                  class="text-danger small">
+                            </span>
+
+                        </div>
+
+                        <div class="col-12 col-md-5">
+
+                            <label asp-for="NextDoseDate"
+                                   class="form-label fw-semibold">
+                            </label>
+
+                            <input asp-for="NextDoseDate"
+                                   type="date"
+                                   class="form-control" />
+
+                            <span asp-validation-for="NextDoseDate"
+                                  class="text-danger small">
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </fieldset>
+            }
+
+            <div class="booking-actions">
+
+                <a asp-action="Details"
+                   asp-route-id="@appointment.Id"
+                   class="btn btn-outline-secondary px-4">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="btn btn-clinic-primary px-4">
+                    Complete appointment
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
 </section>
 
 @section Scripts {

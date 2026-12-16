@@ -1,0 +1,184 @@
+﻿@page
+@model VetClinic.Areas.Identity.Pages.Account.LoginModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="auth-page">
+
+    <section class="auth-card"
+             aria-labelledby="login-heading">
+
+        <header class="auth-header">
+
+            <div class="auth-icon">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="32"
+                     height="32"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <rect x="5" y="10"
+                          width="14" height="11"
+                          rx="2" />
+
+                    <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+
+                    <path d="M12 14v3" />
+
+                </svg>
+
+            </div>
+
+            <h1 id="login-heading" class="auth-title">
+                Welcome back
+            </h1>
+
+            <p class="auth-description">
+                Log in to your VetClinic account.
+            </p>
+
+        </header>
+
+        <form method="post"
+              asp-route-returnUrl="@Model.ReturnUrl">
+
+            @* Display authentication errors returned by Identity. *@
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"
+                 role="alert">
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="Input.Email"
+                       class="form-label">
+                </label>
+
+                <input asp-for="Input.Email"
+                       type="email"
+                       class="form-control"
+                       autocomplete="username"
+                       placeholder="name@example.com"
+                       aria-describedby="email-error" />
+
+                <span asp-validation-for="Input.Email"
+                      id="email-error"
+                      class="text-danger small">
+                </span>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label asp-for="Input.Password"
+                       class="form-label">
+                </label>
+
+                <div class="auth-password-field">
+
+                    <input asp-for="Input.Password"
+                           class="form-control"
+                           autocomplete="current-password"
+                           placeholder="Enter your password"
+                           aria-describedby="password-error" />
+
+                    <button type="button"
+                            id="togglePassword"
+                            class="auth-password-toggle"
+                            aria-label="Show password"
+                            aria-controls="Input_Password"
+                            aria-pressed="false">
+
+                        Show
+
+                    </button>
+
+                </div>
+
+                <span asp-validation-for="Input.Password"
+                      id="password-error"
+                      class="text-danger small">
+                </span>
+
+            </div>
+
+            <div class="form-check mb-4">
+
+                <input asp-for="Input.RememberMe"
+                       class="form-check-input" />
+
+                <label asp-for="Input.RememberMe"
+                       class="form-check-label">
+                </label>
+
+            </div>
+
+            <button type="submit"
+                    class="btn btn-clinic-primary auth-submit w-100">
+
+                Log in
+
+            </button>
+
+        </form>
+
+        <div class="auth-footer">
+
+            <p class="mb-0">
+
+                Don't have an account?
+
+                <a asp-area="Identity"
+                   asp-page="/Account/Register"
+                   class="auth-link">
+
+                    Create an account
+
+                </a>
+
+            </p>
+
+        </div>
+
+    </section>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // Toggle password visibility without modifying its value.
+        const passwordInput = document.getElementById("Input_Password");
+        const togglePassword = document.getElementById("togglePassword");
+
+        togglePassword.addEventListener("click", function () {
+
+            const isHidden = passwordInput.type === "password";
+
+            passwordInput.type = isHidden ? "text" : "password";
+
+            togglePassword.textContent = isHidden ? "Hide" : "Show";
+
+            togglePassword.setAttribute(
+                "aria-label",
+                isHidden ? "Hide password" : "Show password"
+            );
+
+            togglePassword.setAttribute(
+                "aria-pressed",
+                String(isHidden)
+            );
+        });
+    </script>
+}

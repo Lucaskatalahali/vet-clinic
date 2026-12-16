@@ -7,124 +7,384 @@
 @{
     ViewData["Title"] = "Appointment details";
 
-    var canComplete = User.IsInRole("Veterinarian")
-        && UserManager.GetUserId(User) == Model.VeterinarianId
-        && Model.Status == AppointmentStatus.Approved
-        && Model.ScheduledFor <= DateTimeOffset.UtcNow;
+    // Only the assigned veterinarian can perform clinical actions.
+    var isAssignedVeterinarian =
+        User.IsInRole("Veterinarian") &&
+        UserManager.GetUserId(User) == Model.VeterinarianId;
+
+    var canComplete =
+        isAssignedVeterinarian &&
+        Model.Status == AppointmentStatus.Approved &&
+        Model.ScheduledFor <= DateTimeOffset.UtcNow;
+
+    var isCompleted = Model.Status == AppointmentStatus.Completed;
+
+    // Reuse the status styles defined for appointment listings.
+    var statusClass = Model.Status switch
+    {
+        AppointmentStatus.Pending => "status-pending",
+        AppointmentStatus.Approved => "status-approved",
+        AppointmentStatus.Completed => "status-completed",
+        AppointmentStatus.Rejected => "status-rejected",
+        AppointmentStatus.Cancelled => "status-cancelled",
+        _ => "status-cancelled"
+    };
 }
 
-<article class="py-3" style="max-width: 42rem;">
-    <header class="border-bottom pb-3 mb-4">
-        <h1 class="h3 fw-semibold mb-1" style="color: #2E4A62;">
-            Appointment details
-        </h1>
-        <p class="text-secondary mb-0">@Model.PetName · @Model.ServiceNameAtBooking</p>
+<article class="appointment-details-page">
+
+    <header class="appointment-details-header">
+
+        <div>
+
+            <h1 class="appointments-title">
+                Appointment details
+            </h1>
+
+            <p class="appointments-description">
+                Appointment #@Model.Id
+            </p>
+
+        </div>
+
+        <span class="appointment-status @statusClass">
+            @Model.Status
+        </span>
+
     </header>
 
+    @* Display feedback after completing an appointment or updating a record. *@
     @if (TempData["SuccessMessage"] is string successMessage)
     {
-        <div class="alert alert-success" role="status">@successMessage</div>
+        <div class="alert alert-success" role="status">
+            @successMessage
+        </div>
     }
 
     @if (TempData["ErrorMessage"] is string errorMessage)
     {
-        <div class="alert alert-warning" role="alert">@errorMessage</div>
+        <div class="alert alert-warning" role="alert">
+            @errorMessage
+        </div>
     }
 
-    <dl class="row">
-        <dt class="col-sm-4">Date and time</dt>
-        <dd class="col-sm-8">@Model.ScheduledFor.ToString("dd/MM/yyyy HH:mm")</dd>
+    @if (TempData["InfoMessage"] is string infoMessage)
+    {
+        <div class="alert alert-info" role="status">
+            @infoMessage
+        </div>
+    }
 
-        <dt class="col-sm-4">Veterinarian</dt>
-        <dd class="col-sm-8">@Model.VeterinarianName</dd>
+    @* General appointment information. *@
+    <section class="clinic-panel appointment-overview"
+             aria-labelledby="appointment-overview-heading">
 
-        <dt class="col-sm-4">Duration</dt>
-        <dd class="col-sm-8">@Model.DurationMinutes minutes</dd>
+        <div class="appointment-patient-header">
 
-        <dt class="col-sm-4">Price at booking</dt>
-        <dd class="col-sm-8">@Model.PriceAtBooking.ToString("N2") TRY</dd>
+            <div class="appointment-patient-icon">
 
-        <dt class="col-sm-4">Status</dt>
-        <dd class="col-sm-8">@Model.Status</dd>
-    </dl>
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="32"
+                     height="32"
+                     viewBox="0 0 32 32"
+                     fill="currentColor"
+                     aria-hidden="true">
 
-    <section class="mt-4">
-        <h2 class="h5">Owner’s note</h2>
-        <p class="text-break" style="white-space: pre-line;">@(Model.OwnerNote ?? "No note provided.")</p>
+                    <ellipse cx="6" cy="13"
+                             rx="3" ry="4"
+                             transform="rotate(-25 6 13)" />
+
+                    <ellipse cx="12" cy="7"
+                             rx="3" ry="4" />
+
+                    <ellipse cx="20" cy="7"
+                             rx="3" ry="4" />
+
+                    <ellipse cx="26" cy="13"
+                             rx="3" ry="4"
+                             transform="rotate(25 26 13)" />
+
+                    <path d="M16 14
+                    C12 14 9 18 7 22
+                    C5 26 8 29 12 28
+                    L16 27
+                    L20 28
+                    C24 29 27 26 25 22
+                    C23 18 20 14 16 14Z" />
+
+                </svg>
+
+            </div>
+
+            <div>
+
+                <h2 id="appointment-overview-heading"
+                    class="appointment-patient-name">
+
+                    @Model.PetName
+
+                </h2>
+
+                <p class="appointment-service-name">
+
+                    @Model.ServiceNameAtBooking
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <dl class="row g-4 mb-0">
+
+            <div class="col-12 col-sm-6">
+
+                <dt class="appointment-detail-label">
+                    Date and time
+                </dt>
+
+                <dd class="appointment-detail-value">
+                    @Model.ScheduledFor.ToString("dd/MM/yyyy · HH:mm")
+                </dd>
+
+            </div>
+
+            <div class="col-12 col-sm-6">
+
+                <dt class="appointment-detail-label">
+                    Veterinarian
+                </dt>
+
+                <dd class="appointment-detail-value">
+                    @Model.VeterinarianName
+                </dd>
+
+            </div>
+
+            <div class="col-12 col-sm-6">
+
+                <dt class="appointment-detail-label">
+                    Duration
+                </dt>
+
+                <dd class="appointment-detail-value">
+                    @Model.DurationMinutes minutes
+                </dd>
+
+            </div>
+
+            <div class="col-12 col-sm-6">
+
+                @* Preserve the original price agreed at booking time. *@
+                <dt class="appointment-detail-label">
+                    Price at booking
+                </dt>
+
+                <dd class="appointment-detail-value appointment-price">
+
+                    @(Model.PriceAtBooking == 0
+                        ? "Free"
+                        : $"{Model.PriceAtBooking:N2} TRY")
+
+                </dd>
+
+            </div>
+
+        </dl>
+
     </section>
 
-    @if (Model.Status == AppointmentStatus.Completed)
+    @* The owner's note is visible throughout the appointment lifecycle. *@
+    <section class="clinic-panel appointment-notes"
+             aria-labelledby="owner-note-heading">
+
+        <h2 id="owner-note-heading"
+            class="appointment-section-title">
+
+            Owner's note
+
+        </h2>
+
+        @if (string.IsNullOrWhiteSpace(Model.OwnerNote))
+        {
+            <p class="text-secondary mb-0">
+                No note provided.
+            </p>
+        }
+        else
+        {
+            <p class="appointment-note-content">@Model.OwnerNote</p>
+        }
+
+    </section>
+
+    @* Examination notes become available after completion. *@
+    @if (isCompleted)
     {
-        <section class="mt-4">
-            <h2 class="h5">Examination note</h2>
-            <p class="text-break" style="white-space: pre-line;">@(Model.ExaminationNote ?? "No examination note recorded.")</p>
+        <section class="clinic-panel appointment-notes examination-note"
+                 aria-labelledby="examination-note-heading">
+
+            <h2 id="examination-note-heading"
+                class="appointment-section-title">
+
+                Examination note
+
+            </h2>
+
+            @if (string.IsNullOrWhiteSpace(Model.ExaminationNote))
+            {
+                <p class="text-secondary mb-0">
+                    No examination note recorded.
+                </p>
+            }
+            else
+            {
+                <p class="appointment-note-content">@Model.ExaminationNote</p>
+            }
+
         </section>
     }
 
-    @if (Model.Status == AppointmentStatus.Completed &&
-     Model.VaccinationRecords.Count > 0)
+    @* Display vaccination records associated with this completed appointment. *@
+    @if (isCompleted && Model.VaccinationRecords.Count > 0)
     {
-        <section class="mt-4" aria-labelledby="vaccinations-heading">
-            <h2 id="vaccinations-heading"
-                class="h5 fw-semibold mb-3"
-                style="color: #2E4A62;">
-                Vaccination records
-            </h2>
+        <section class="clinic-panel appointment-vaccinations"
+                 aria-labelledby="vaccinations-heading">
+
+            <div class="d-flex align-items-center gap-2 mb-4">
+
+                <h2 id="vaccinations-heading"
+                    class="appointment-section-title mb-0">
+
+                    Vaccination records
+
+                </h2>
+
+                <span class="vaccination-count">
+                    @Model.VaccinationRecords.Count
+                </span>
+
+            </div>
 
             @foreach (var record in Model.VaccinationRecords)
             {
-                <div class="border rounded p-3 mb-3">
+                <div class="appointment-vaccine-record">
 
-                    <dl class="row mb-0">
-                        <dt class="col-sm-5">Vaccine</dt>
-                        <dd class="col-sm-7">
-                            @record.VaccineName
-                        </dd>
+                    <dl class="row g-3 mb-0">
 
-                        <dt class="col-sm-5">Administered on</dt>
-                        <dd class="col-sm-7">
-                            @record.AdministeredOn.ToString("dd/MM/yyyy")
-                        </dd>
+                        <div class="col-12 col-md-4">
 
-                        <dt class="col-sm-5">Next dose</dt>
-                        <dd class="col-sm-7">
-                            @(record.NextDoseDate?.ToString("dd/MM/yyyy")
-                                ?? "Not specified")
-                        </dd>
+                            <dt class="appointment-detail-label">
+                                Vaccine
+                            </dt>
+
+                            <dd class="appointment-detail-value">
+                                @record.VaccineName
+                            </dd>
+
+                        </div>
+
+                        <div class="col-12 col-md-4">
+
+                            <dt class="appointment-detail-label">
+                                Administered on
+                            </dt>
+
+                            <dd class="appointment-detail-value">
+                                @record.AdministeredOn.ToString("dd/MM/yyyy")
+                            </dd>
+
+                        </div>
+
+                        <div class="col-12 col-md-4">
+
+                            <dt class="appointment-detail-label">
+                                Next dose
+                            </dt>
+
+                            <dd class="appointment-detail-value">
+
+                                @if (record.NextDoseDate.HasValue)
+                                {
+                                    <span class="vaccination-next-dose">
+                                        @record.NextDoseDate.Value.ToString("dd/MM/yyyy")
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-secondary fw-normal">
+                                        Not specified
+                                    </span>
+                                }
+
+                            </dd>
+
+                        </div>
+
                     </dl>
 
-                    @* Only the responsible veterinarian can correct or delete this record. *@
-                    @if (User.IsInRole("Veterinarian") &&
-                         UserManager.GetUserId(User) == Model.VeterinarianId)
+                    @* Only the assigned veterinarian can manage this record. *@
+                    @if (isAssignedVeterinarian)
                     {
-                        <div class="d-flex flex-wrap gap-2 mt-3">
+                        <div class="d-flex flex-wrap gap-2 mt-4">
+
                             <a asp-controller="VaccinationRecords"
                                asp-action="Edit"
                                asp-route-id="@record.Id"
                                class="btn btn-outline-secondary btn-sm">
+
                                 Correct record
+
                             </a>
 
                             <a asp-controller="VaccinationRecords"
                                asp-action="Delete"
                                asp-route-id="@record.Id"
                                class="btn btn-outline-danger btn-sm">
+
                                 Delete record
+
                             </a>
+
                         </div>
                     }
+
                 </div>
             }
+
         </section>
     }
 
+    @* Clinical completion is available only after the scheduled start time. *@
     @if (canComplete)
     {
-        <a asp-action="Complete"
-           asp-route-id="@Model.Id"
-           class="btn text-white mt-3"
-           style="background-color: #2E4A62;">
-            Complete appointment
-        </a>
+        <div class="appointment-completion">
+
+            <a asp-action="Complete"
+               asp-route-id="@Model.Id"
+               class="btn btn-clinic-primary px-4 py-2">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="18"
+                     height="18"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     class="me-1"
+                     aria-hidden="true">
+
+                    <path d="M5 12l4 4L19 6" />
+
+                </svg>
+
+                Complete appointment
+
+            </a>
+
+        </div>
     }
+
 </article>

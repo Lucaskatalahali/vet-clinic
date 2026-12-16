@@ -8,139 +8,330 @@
     var selectedStatus = ViewData["SelectedStatus"] as AppointmentStatus?;
 }
 
-<section class="py-3" aria-labelledby="history-heading">
+<section class="appointments-page"
+         aria-labelledby="history-heading">
 
-    <header class="mb-4">
-        <h1 id="history-heading"
-            class="h3 fw-semibold mb-1"
-            style="color: #2E4A62;">
-            Appointment history
-        </h1>
+    <header class="appointments-header">
 
-        <p class="text-secondary mb-0">
-            @(isAdmin
-                ? "All clinic appointments"
-                : "Your assigned appointments")
-        </p>
+        <div>
+
+            <div class="d-flex flex-wrap align-items-center gap-3 mb-2">
+
+                <h1 id="history-heading"
+                    class="appointments-title mb-0">
+
+                    Appointment history
+
+                </h1>
+
+                <span class="badge rounded-pill bg-secondary">
+
+                    @Model.Count @(Model.Count == 1 ? "appointment" : "appointments")
+
+                </span>
+
+            </div>
+
+            <p class="appointments-description">
+
+                @(isAdmin
+                    ? "Review appointment records across the clinic."
+                    : "Review the history of appointments assigned to you.")
+
+            </p>
+
+        </div>
+
     </header>
 
-    @* GET filters allow the selected status to be preserved in the URL. *@
-    <form asp-action="History"
-          method="get"
-          class="row g-2 align-items-end mb-4">
+    @* GET parameters preserve the selected filter in the URL. *@
+    <div class="clinic-panel mb-4">
 
-        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-            <label for="status" class="form-label fw-semibold">
-                Appointment status
-            </label>
+        <form asp-action="History"
+              method="get"
+              class="row g-3 align-items-end">
 
-            <select id="status" name="status" class="form-select">
-                <option value="">All statuses</option>
+            <div class="col-12 col-sm-6 col-md-5 col-lg-4">
 
-                @foreach (var status in Enum.GetValues<AppointmentStatus>())
-                {
-                    <option value="@status"
-                            selected="@(selectedStatus == status)">
-                        @status
-                    </option>
-                }
-            </select>
-        </div>
+                <label for="status" class="form-label fw-semibold">
 
-        <div class="col-auto">
-            <button type="submit"
-                    class="btn text-white px-4"
-                    style="background-color: #2E4A62;">
-                Filter
-            </button>
-        </div>
+                    Appointment status
 
-        <div class="col-auto">
-            <a asp-action="History"
-               class="btn btn-outline-secondary">
-                Reset
-            </a>
-        </div>
-    </form>
+                </label>
+
+                <select id="status"
+                        name="status"
+                        class="form-select">
+
+                    <option value="">All statuses</option>
+
+                    @foreach (var status in Enum.GetValues<AppointmentStatus>())
+                    {
+                        <option value="@status"
+                                selected="@(selectedStatus == status)">
+
+                            @status
+
+                        </option>
+                    }
+
+                </select>
+
+            </div>
+
+            <div class="col-12 col-sm-auto">
+
+                <div class="d-flex flex-wrap gap-2">
+
+                    <button type="submit"
+                            class="btn btn-clinic-primary px-4">
+
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             width="17"
+                             height="17"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round"
+                             class="me-1"
+                             aria-hidden="true">
+
+                            <path d="M3 5h18l-7 8v6l-4 2v-8L3 5Z" />
+
+                        </svg>
+
+                        Filter
+
+                    </button>
+
+                    @* Reset the filter by requesting the page without query parameters. *@
+                    <a asp-action="History"
+                       class="btn btn-outline-secondary px-3">
+
+                        Reset
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
 
     @if (Model.Count == 0)
     {
-        <p class="text-secondary">
-            No appointments found.
-        </p>
+        <div class="clinic-panel appointments-empty">
+
+            <div class="appointments-empty-icon">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="36"
+                     height="36"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.6"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <circle cx="10" cy="10" r="7" />
+
+                    <path d="M15 15l6 6" />
+
+                </svg>
+
+            </div>
+
+            <h2 class="h5 fw-semibold mb-2">
+
+                No appointments found
+
+            </h2>
+
+            @if (selectedStatus.HasValue)
+            {
+                <p class="text-secondary mb-4">
+
+                    No appointments match the selected status.
+
+                </p>
+
+                <a asp-action="History"
+                   class="btn btn-outline-primary px-4">
+
+                    Clear filter
+
+                </a>
+            }
+            else
+            {
+                <p class="text-secondary mb-0">
+
+                    No appointment records are available yet.
+
+                </p>
+            }
+
+        </div>
     }
     else
     {
-        <div class="table-responsive">
-            <table class="table table-hover align-middle"
-                   aria-labelledby="history-heading">
+        <div class="appointments-table-container">
 
-                <thead>
-                    <tr>
-                        <th scope="col">Date and time</th>
-                        <th scope="col">Pet</th>
-                        <th scope="col">Service</th>
+            <div class="table-responsive">
 
-                        @* Only administrators need to distinguish veterinarians. *@
-                        @if (isAdmin)
-                        {
-                            <th scope="col">Veterinarian</th>
-                        }
+                <table class="table table-hover align-middle mb-0"
+                       aria-labelledby="history-heading">
 
-                        <th scope="col">Status</th>
-                        <th scope="col" class="text-end">Actions</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @foreach (var appointment in Model)
-                    {
-                        // Map appointment states to Bootstrap badge styles.
-                        var badgeClass = appointment.Status switch
-                        {
-                            AppointmentStatus.Pending => "bg-warning text-dark",
-                            AppointmentStatus.Approved => "bg-primary",
-                            AppointmentStatus.Completed => "bg-success",
-                            AppointmentStatus.Rejected => "bg-danger",
-                            AppointmentStatus.Cancelled => "bg-secondary",
-                            _ => "bg-secondary"
-                        };
+                    <thead>
 
                         <tr>
-                            <td class="text-nowrap">
-                                @appointment.ScheduledFor.ToString("dd/MM/yyyy HH:mm")
-                            </td>
 
-                            <td>@appointment.PetName</td>
+                            <th scope="col">Date and time</th>
 
-                            <td>@appointment.ServiceNameAtBooking</td>
+                            <th scope="col">Pet</th>
 
+                            <th scope="col">Service</th>
+
+                            @* Administrators can review records from all veterinarians. *@
                             @if (isAdmin)
                             {
-                                <td>@appointment.VeterinarianName</td>
+                                <th scope="col">Veterinarian</th>
                             }
 
-                            <td>
-                                <span class="badge rounded-pill @badgeClass">
-                                    @appointment.Status
-                                </span>
-                            </td>
+                            <th scope="col">Status</th>
 
-                            <td class="text-end">
-                                <a asp-action="Details"
-                                   asp-route-id="@appointment.Id"
-                                   class="btn btn-outline-secondary btn-sm">
-                                    Details
-                                </a>
-                            </td>
+                            <th scope="col" class="text-end">
+                                Actions
+                            </th>
+
                         </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
 
-        <p class="text-secondary small mb-0">
-            Total appointments: @Model.Count
-        </p>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var appointment in Model)
+                        {
+                            // Reuse the appointment status styles across all listings.
+                            var statusClass = appointment.Status switch
+                            {
+                                AppointmentStatus.Pending =>
+                                    "status-pending",
+
+                                AppointmentStatus.Approved =>
+                                    "status-approved",
+
+                                AppointmentStatus.Completed =>
+                                    "status-completed",
+
+                                AppointmentStatus.Rejected =>
+                                    "status-rejected",
+
+                                AppointmentStatus.Cancelled =>
+                                    "status-cancelled",
+
+                                _ => "status-cancelled"
+                            };
+
+                            <tr>
+
+                                <td class="text-nowrap">
+
+                                    <div class="appointment-date">
+
+                                        @appointment.ScheduledFor.ToString("dd/MM/yyyy")
+
+                                    </div>
+
+                                    <div class="appointment-time">
+
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                             width="14"
+                                             height="14"
+                                             viewBox="0 0 24 24"
+                                             fill="none"
+                                             stroke="currentColor"
+                                             stroke-width="1.8"
+                                             stroke-linecap="round"
+                                             stroke-linejoin="round"
+                                             aria-hidden="true">
+
+                                            <circle cx="12" cy="12" r="9" />
+
+                                            <path d="M12 7v5l3 2" />
+
+                                        </svg>
+
+                                        @appointment.ScheduledFor.ToString("HH:mm")
+
+                                    </div>
+
+                                </td>
+
+                                <th scope="row" class="appointment-pet">
+
+                                    @appointment.PetName
+
+                                </th>
+
+                                <td>
+
+                                    @appointment.ServiceNameAtBooking
+
+                                </td>
+
+                                @if (isAdmin)
+                                {
+                                    <td>
+
+                                        @appointment.VeterinarianName
+
+                                    </td>
+                                }
+
+                                <td>
+
+                                    <span class="appointment-status @statusClass">
+
+                                        @appointment.Status
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <div class="appointment-actions">
+
+                                        <a asp-action="Details"
+                                           asp-route-id="@appointment.Id"
+                                           class="btn btn-outline-secondary btn-sm"
+                                           aria-label="View appointment details for @appointment.PetName">
+
+                                            Details
+
+                                        </a>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
     }
+
 </section>

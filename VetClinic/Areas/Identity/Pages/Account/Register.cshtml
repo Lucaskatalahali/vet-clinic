@@ -6,81 +6,222 @@
     ViewData["Title"] = "Create an account";
 }
 
-<div class="registration-page rounded-3 px-3 py-4 py-md-5">
-    <div class="row justify-content-center">
-        <div class="col-12 col-md-9 col-lg-7 col-xl-6">
-            <section class="registration-card bg-white rounded-3 shadow-sm p-4 p-md-5"
-                     aria-labelledby="register-title">
+<div class="auth-page">
 
-                <h1 id="register-title" class="registration-title h2 mb-4">
-                    Create an account
-                </h1>
+    <section class="auth-card auth-register-card"
+             aria-labelledby="register-heading">
 
-                <form method="post">
-                    <div asp-validation-summary="ModelOnly"
-                         class="text-danger"
-                         role="alert"></div>
+        <header class="auth-header">
 
-                    <div class="mb-3">
-                        <label asp-for="Input.Name" class="form-label"></label>
-                        <input asp-for="Input.Name"
-                               class="form-control"
-                               autocomplete="name"
-                               maxlength="100" />
-                        <span asp-validation-for="Input.Name" class="text-danger small"></span>
-                    </div>
+            <div class="auth-icon">
 
-                    <div class="mb-3">
-                        <label asp-for="Input.Email" class="form-label"></label>
-                        <input asp-for="Input.Email"
-                               class="form-control"
-                               autocomplete="email" />
-                        <span asp-validation-for="Input.Email" class="text-danger small"></span>
-                    </div>
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="32"
+                     height="32"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
 
-                    <div class="mb-3">
-                        <label asp-for="Input.PhoneNumber" class="form-label">
-                            Phone Number <span class="text-muted">(optional)</span>
-                        </label>
-                        <textarea asp-for="Input.PhoneNumber"
-                                  class="form-control"
-                                  autocomplete="tel"
-                                  rows="2"></textarea>
-                        <span asp-validation-for="Input.PhoneNumber" class="text-danger small"></span>
-                    </div>
+                    <circle cx="9" cy="7" r="4" />
 
-                    <div class="mb-3">
-                        <label asp-for="Input.Password" class="form-label"></label>
+                    <path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2" />
+
+                    <path d="M19 8v6" />
+
+                    <path d="M16 11h6" />
+
+                </svg>
+
+            </div>
+
+            <h1 id="register-heading" class="auth-title">
+                Create an account
+            </h1>
+
+            <p class="auth-description">
+                Join VetClinic and manage your pets' health.
+            </p>
+
+        </header>
+
+        <form method="post">
+
+            @* Display registration errors returned by Identity. *@
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"
+                 role="alert">
+            </div>
+
+            <div class="row g-3">
+
+                <div class="col-12">
+
+                    <label asp-for="Input.Name"
+                           class="form-label">
+                    </label>
+
+                    <input asp-for="Input.Name"
+                           class="form-control"
+                           autocomplete="name"
+                           maxlength="100"
+                           placeholder="Enter your full name"
+                           aria-describedby="name-error" />
+
+                    <span asp-validation-for="Input.Name"
+                          id="name-error"
+                          class="text-danger small">
+                    </span>
+
+                </div>
+
+                <div class="col-12 col-md-6">
+
+                    <label asp-for="Input.Email"
+                           class="form-label">
+                    </label>
+
+                    <input asp-for="Input.Email"
+                           type="email"
+                           class="form-control"
+                           autocomplete="email"
+                           placeholder="name@example.com"
+                           aria-describedby="email-error" />
+
+                    <span asp-validation-for="Input.Email"
+                          id="email-error"
+                          class="text-danger small">
+                    </span>
+
+                </div>
+
+                <div class="col-12 col-md-6">
+
+                    <label asp-for="Input.PhoneNumber"
+                           class="form-label">
+
+                        Phone number
+
+                        <span class="text-secondary small fw-normal">
+                            (optional)
+                        </span>
+
+                    </label>
+
+                    <input asp-for="Input.PhoneNumber"
+                           type="tel"
+                           class="form-control"
+                           autocomplete="tel"
+                           placeholder="Enter your phone number"
+                           aria-describedby="phone-error" />
+
+                    <span asp-validation-for="Input.PhoneNumber"
+                          id="phone-error"
+                          class="text-danger small">
+                    </span>
+
+                </div>
+
+                <div class="col-12 col-md-6">
+
+                    <label asp-for="Input.Password"
+                           class="form-label">
+                    </label>
+
+                    <div class="auth-password-field">
+
                         <input asp-for="Input.Password"
                                class="form-control"
-                               autocomplete="new-password" />
-                        <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                               autocomplete="new-password"
+                               placeholder="Create a password"
+                               aria-describedby="password-error" />
+
+                        <button type="button"
+                                class="auth-password-toggle"
+                                aria-label="Show password"
+                                aria-controls="Input_Password"
+                                aria-pressed="false">
+                            Show
+                        </button>
+
                     </div>
 
-                    <div class="mb-4">
-                        <label asp-for="Input.ConfirmPassword" class="form-label"></label>
+                    <span asp-validation-for="Input.Password"
+                          id="password-error"
+                          class="text-danger small">
+                    </span>
+
+                </div>
+
+                <div class="col-12 col-md-6">
+
+                    <label asp-for="Input.ConfirmPassword"
+                           class="form-label">
+                    </label>
+
+                    <div class="auth-password-field">
+
                         <input asp-for="Input.ConfirmPassword"
                                class="form-control"
-                               autocomplete="new-password" />
-                        <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
+                               autocomplete="new-password"
+                               placeholder="Repeat your password"
+                               aria-describedby="confirm-password-error" />
+
+                        <button type="button"
+                                class="auth-password-toggle"
+                                aria-label="Show confirmation password"
+                                aria-controls="Input_ConfirmPassword"
+                                aria-pressed="false">
+                            Show
+                        </button>
+
                     </div>
 
-                    <button type="submit" class="btn registration-submit w-100 py-2">
-                        Create account
-                    </button>
-                </form>
+                    <span asp-validation-for="Input.ConfirmPassword"
+                          id="confirm-password-error"
+                          class="text-danger small">
+                    </span>
 
-                <p class="text-center mt-4 mb-0">
-                    Already have an account?
-                    <a asp-area="Identity" asp-page="/Account/Login" class="registration-link">
-                        Log in
-                    </a>
-                </p>
-            </section>
+                </div>
+
+            </div>
+
+            <button type="submit"
+                    class="btn btn-clinic-primary auth-submit w-100 mt-4">
+
+                Create account
+
+            </button>
+
+        </form>
+
+        <div class="auth-footer">
+
+            <p class="mb-0">
+
+                Already have an account?
+
+                <a asp-area="Identity"
+                   asp-page="/Account/Login"
+                   class="auth-link">
+
+                    Log in
+
+                </a>
+
+            </p>
+
         </div>
-    </div>
+
+    </section>
+
 </div>
 
 @section Scripts {
+
     <partial name="_ValidationScriptsPartial" />
+
 }

@@ -4,102 +4,296 @@
     ViewData["Title"] = "Book an appointment";
 }
 
-<section class="py-3" style="max-width: 40rem;">
-    <h1 class="h3 fw-semibold mb-4" style="color: #2E4A62;">
-        @ViewData["Title"]
-    </h1>
+<section class="booking-page" aria-labelledby="booking-heading">
+
+    <header class="booking-header">
+
+        <div class="booking-icon">
+
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="28"
+                 height="28"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+
+                <rect x="3" y="5" width="18" height="16" rx="2" />
+
+                <path d="M16 3v4M8 3v4M3 10h18" />
+
+                <path d="M9 15l2 2 4-4" />
+
+            </svg>
+
+        </div>
+
+        <div>
+
+            <h1 id="booking-heading" class="booking-title">
+                Book an appointment
+            </h1>
+
+            <p class="booking-description">
+                Choose a service and schedule your pet's next visit.
+            </p>
+
+        </div>
+
+    </header>
 
     @if (TempData["SuccessMessage"] is string message)
     {
-        <div class="alert alert-success" role="status">@message</div>
+        <div class="alert alert-success" role="status">
+            @message
+        </div>
     }
 
+    @* A pet must be registered before an appointment can be requested. *@
     @if (Model.PetOptions.Count == 0)
     {
-        <p>Register a pet before booking an appointment.</p>
-        <a asp-controller="Pets" asp-action="Create" class="btn btn-outline-primary">
-            Register a pet
-        </a>
+        <div class="clinic-panel text-center py-5">
+
+            <h2 class="h5 fw-semibold mb-3">
+                No pets registered
+            </h2>
+
+            <p class="text-secondary">
+                Register your pet before booking an appointment.
+            </p>
+
+            <a asp-controller="Pets"
+               asp-action="Create"
+               class="btn btn-clinic-primary px-4">
+
+                Register a pet
+
+            </a>
+
+        </div>
     }
     else if (Model.ClinicServiceOptions.Count == 0)
     {
-        <p class="text-secondary">No clinic services are currently available for booking.</p>
+        <div class="clinic-panel text-center py-5">
+
+            <h2 class="h5 fw-semibold mb-3">
+                No services available
+            </h2>
+
+            <p class="text-secondary mb-0">
+                No clinic services are currently available for booking.
+            </p>
+
+        </div>
     }
     else
     {
-        <form asp-action="Create" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+        <div class="clinic-panel booking-panel">
 
-            <div class="mb-3">
-                <label asp-for="PetId" class="form-label fw-semibold"></label>
-                <select asp-for="PetId" asp-items="Model.PetOptions" class="form-select">
-                    <option value="">Select a pet</option>
-                </select>
-                <span asp-validation-for="PetId" class="text-danger small"></span>
-            </div>
+            <form asp-action="Create" method="post">
 
-            <div class="mb-3">
-                <label asp-for="ClinicServiceId" class="form-label fw-semibold"></label>
-                <select asp-for="ClinicServiceId"
-                        asp-items="Model.ClinicServiceOptions"
-                        class="form-select"
-                        data-veterinarians-url="@Url.Action("VeterinariansForService", "Appointments")">
-                    <option value="">Select a clinic service</option>
-                </select>
-                <span asp-validation-for="ClinicServiceId" class="text-danger small"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="VeterinarianId" class="form-label fw-semibold"></label>
-                <select asp-for="VeterinarianId"
-                        asp-items="Model.VeterinarianOptions"
-                        class="form-select"
-                        disabled="@(Model.VeterinarianOptions.Count == 0)"
-                        aria-describedby="veterinarian-status">
-                    <option value="">Select a veterinarian</option>
-                </select>
-                <div id="veterinarian-status" class="form-text" role="status">
-                    @if (Model.ClinicServiceId is null)
-                    {
-                        <text>Select a clinic service first.</text>
-                    }
-                    else if (Model.VeterinarianOptions.Count == 0)
-                    {
-                        <text>No veterinarians offer this service.</text>
-                    }
+                @* Display scheduling conflicts and other business rule errors. *@
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger"
+                     role="alert">
                 </div>
-                <span asp-validation-for="VeterinarianId" class="text-danger small"></span>
-            </div>
 
-            <div class="mb-3">
-                <label asp-for="ScheduledFor" class="form-label fw-semibold"></label>
-                <input asp-for="ScheduledFor"
-                       type="datetime-local"
-                       asp-format="{0:yyyy-MM-ddTHH:mm}"
-                       class="form-control"
-                       aria-describedby="appointment-time-help" />
-                <div id="appointment-time-help" class="form-text">
-                    Use the clinic's local time.
+                <div class="row g-4">
+
+                    <div class="col-12 col-md-6">
+
+                        <label asp-for="PetId"
+                               class="form-label">
+                        </label>
+
+                        <select asp-for="PetId"
+                                asp-items="Model.PetOptions"
+                                class="form-select"
+                                aria-describedby="pet-error">
+
+                            <option value="">Select a pet</option>
+
+                        </select>
+
+                        <span asp-validation-for="PetId"
+                              id="pet-error"
+                              class="text-danger small">
+                        </span>
+
+                    </div>
+
+                    <div class="col-12 col-md-6">
+
+                        <label asp-for="ClinicServiceId"
+                               class="form-label">
+                        </label>
+
+                        <select asp-for="ClinicServiceId"
+                                asp-items="Model.ClinicServiceOptions"
+                                class="form-select"
+                                aria-describedby="service-error"
+                                data-veterinarians-url="@Url.Action("VeterinariansForService", "Appointments")">
+
+                            <option value="">Select a clinic service</option>
+
+                        </select>
+
+                        <span asp-validation-for="ClinicServiceId"
+                              id="service-error"
+                              class="text-danger small">
+                        </span>
+
+                    </div>
+
+                    <div class="col-12 col-md-6">
+
+                        <label asp-for="VeterinarianId"
+                               class="form-label">
+                        </label>
+
+                        @* Veterinarians depend on the selected clinic service. *@
+                        <select asp-for="VeterinarianId"
+                                asp-items="Model.VeterinarianOptions"
+                                class="form-select"
+                                disabled="@(Model.VeterinarianOptions.Count == 0)"
+                                aria-describedby="veterinarian-status veterinarian-error">
+
+                            <option value="">Select a veterinarian</option>
+
+                        </select>
+
+                        <div id="veterinarian-status"
+                             class="form-text"
+                             role="status">
+
+                            @if (Model.ClinicServiceId is null)
+                            {
+                                <text>Select a clinic service first.</text>
+                            }
+                            else if (Model.VeterinarianOptions.Count == 0)
+                            {
+                                <text>No veterinarians offer this service.</text>
+                            }
+
+                        </div>
+
+                        <span asp-validation-for="VeterinarianId"
+                              id="veterinarian-error"
+                              class="text-danger small">
+                        </span>
+
+                    </div>
+
+                    <div class="col-12 col-md-6">
+
+                        <label asp-for="ScheduledFor"
+                               class="form-label">
+                        </label>
+
+                        <input asp-for="ScheduledFor"
+                               type="datetime-local"
+                               asp-format="{0:yyyy-MM-ddTHH:mm}"
+                               class="form-control"
+                               aria-describedby="appointment-time-help time-error" />
+
+                        <div id="appointment-time-help"
+                             class="form-text">
+
+                            Use the clinic's local time (Istanbul).
+
+                        </div>
+
+                        <span asp-validation-for="ScheduledFor"
+                              id="time-error"
+                              class="text-danger small">
+                        </span>
+
+                    </div>
+
+                    <div class="col-12">
+
+                        <label asp-for="OwnerNote"
+                               class="form-label">
+                        </label>
+
+                        <textarea asp-for="OwnerNote"
+                                  class="form-control"
+                                  rows="3"
+                                  maxlength="700"
+                                  placeholder="Describe your pet's symptoms or anything the veterinarian should know."
+                                  aria-describedby="note-help note-error">
+                        </textarea>
+
+                        <div id="note-help" class="form-text">
+                            Maximum 700 characters.
+                        </div>
+
+                        <span asp-validation-for="OwnerNote"
+                              id="note-error"
+                              class="text-danger small">
+                        </span>
+
+                    </div>
+
                 </div>
-                <span asp-validation-for="ScheduledFor" class="text-danger small"></span>
-            </div>
 
-            <div class="mb-4">
-                <label asp-for="OwnerNote" class="form-label fw-semibold"></label>
-                <textarea asp-for="OwnerNote" class="form-control" rows="3" maxlength="700"></textarea>
-                <span asp-validation-for="OwnerNote" class="text-danger small"></span>
-            </div>
+                @* Explain the approval process before submission. *@
+                <div class="booking-notice">
 
-            <button type="submit"
-                    class="btn text-white"
-                    style="background-color: #2E4A62;">
-                Request appointment
-            </button>
-        </form>
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         width="21"
+                         height="21"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <circle cx="12" cy="12" r="10" />
+
+                        <path d="M12 16v-4M12 8h.01" />
+
+                    </svg>
+
+                    <span>
+                        Your appointment will remain pending until
+                        approved by the clinic.
+                    </span>
+
+                </div>
+
+                <div class="booking-actions">
+
+                    <a asp-action="MyAppointments"
+                       class="btn btn-outline-secondary px-4">
+
+                        Cancel
+
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-clinic-action px-4">
+
+                        Request appointment
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
     }
+
 </section>
 
 @section Scripts {
+
     <partial name="_ValidationScriptsPartial" />
 
     <script>
@@ -109,29 +303,51 @@
 
         let latestRequest = 0;
 
-        // The form is absent when the owner has no pets or the clinic has no services.
-        if (serviceSelect) {
+        // The form may be absent when no pets or services are available.
+        if (serviceSelect instanceof HTMLSelectElement &&
+            veterinarianSelect instanceof HTMLSelectElement &&
+            veterinarianStatus instanceof HTMLElement) {
+
             serviceSelect.addEventListener("change", async () => {
+
                 const requestId = ++latestRequest;
                 const serviceId = serviceSelect.value;
 
-                // A veterinarian selected for the previous service must be selected again.
-                veterinarianSelect.replaceChildren(new Option("Select a veterinarian", ""));
+                // Clear the previous veterinarian selection.
+                veterinarianSelect.replaceChildren(
+                    new Option("Select a veterinarian", "")
+                );
+
                 veterinarianSelect.disabled = true;
 
                 if (!serviceId) {
-                    veterinarianStatus.textContent = "Select a clinic service first.";
+                    veterinarianStatus.textContent =
+                        "Select a clinic service first.";
+
                     return;
                 }
 
-                veterinarianStatus.textContent = "Loading veterinarians…";
+                const endpoint = serviceSelect.dataset.veterinariansUrl;
+
+                if (!endpoint) {
+                    veterinarianStatus.textContent =
+                        "Could not load veterinarians.";
+
+                    return;
+                }
+
+                veterinarianStatus.textContent =
+                    "Loading veterinarians…";
 
                 try {
-                    const url = new URL(serviceSelect.dataset.veterinariansUrl, window.location.origin);
+                    const url = new URL(endpoint, window.location.origin);
+
                     url.searchParams.set("clinicServiceId", serviceId);
 
                     const response = await fetch(url, {
-                        headers: { "Accept": "application/json" }
+                        headers: {
+                            "Accept": "application/json"
+                        }
                     });
 
                     if (!response.ok) {
@@ -140,19 +356,33 @@
 
                     const veterinarians = await response.json();
 
-                    // A slower response must not overwrite a more recent service selection.
-                    if (requestId !== latestRequest) return;
-
-                    for (const veterinarian of veterinarians) {
-                        veterinarianSelect.add(new Option(veterinarian.text, veterinarian.value));
+                    // Prevent older responses from replacing newer results.
+                    if (requestId !== latestRequest) {
+                        return;
                     }
 
-                    veterinarianSelect.disabled = veterinarians.length === 0;
-                    veterinarianStatus.textContent = veterinarians.length === 0
-                        ? "No veterinarians offer this service."
-                        : "";
+                    for (const veterinarian of veterinarians) {
+                        veterinarianSelect.add(
+                            new Option(
+                                veterinarian.text,
+                                veterinarian.value
+                            )
+                        );
+                    }
+
+                    veterinarianSelect.disabled =
+                        veterinarians.length === 0;
+
+                    veterinarianStatus.textContent =
+                        veterinarians.length === 0
+                            ? "No veterinarians offer this service."
+                            : "";
+
                 } catch {
-                    if (requestId !== latestRequest) return;
+
+                    if (requestId !== latestRequest) {
+                        return;
+                    }
 
                     veterinarianStatus.textContent =
                         "Could not load veterinarians. Select the service again to retry.";

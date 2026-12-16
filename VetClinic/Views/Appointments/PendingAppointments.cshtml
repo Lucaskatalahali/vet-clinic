@@ -2,100 +2,300 @@
 
 @{
     ViewData["Title"] = "Pending appointments";
+
     var isAdmin = User.IsInRole("Admin");
+    var isVeterinarian = User.IsInRole("Veterinarian");
 }
 
-<section class="py-3" aria-labelledby="pending-heading">
-    <h1 id="pending-heading" class="h3 fw-semibold mb-4" style="color: #2E4A62;">
-        @ViewData["Title"]
-    </h1>
+<section class="appointments-page"
+         aria-labelledby="pending-heading">
 
-    @if (User.IsInRole("Veterinarian"))
-    {
-        <a asp-action="ApprovedAppointments" class="btn btn-outline-secondary mb-3">
-            Approved appointments
-        </a>
-    }
+    <header class="appointments-header">
 
+        <div>
+
+            <div class="d-flex flex-wrap align-items-center gap-3 mb-2">
+
+                <h1 id="pending-heading"
+                    class="appointments-title mb-0">
+
+                    Pending appointments
+
+                </h1>
+
+                <span class="appointment-status status-pending">
+                    @Model.Count pending
+                </span>
+
+            </div>
+
+            <p class="appointments-description">
+
+                @if (isAdmin)
+                {
+                    <text>Review and manage appointment requests across the clinic.</text>
+                }
+                else
+                {
+                    <text>Review appointment requests assigned to you.</text>
+                }
+
+            </p>
+
+        </div>
+
+        @if (isVeterinarian)
+        {
+            <a asp-action="ApprovedAppointments"
+               class="btn btn-outline-primary px-4 py-2">
+
+                Approved appointments
+
+                <span aria-hidden="true">→</span>
+
+            </a>
+        }
+
+    </header>
+
+    @* Display feedback after approving or rejecting a request. *@
     @if (TempData["SuccessMessage"] is string successMessage)
     {
-        <div class="alert alert-success" role="status">@successMessage</div>
+        <div class="alert alert-success" role="status">
+
+            @successMessage
+
+        </div>
     }
 
     @if (TempData["ErrorMessage"] is string errorMessage)
     {
-        <div class="alert alert-warning" role="alert">@errorMessage</div>
+        <div class="alert alert-warning" role="alert">
+
+            @errorMessage
+
+        </div>
     }
 
     @if (Model.Count == 0)
     {
-        <p class="text-secondary">No appointments are awaiting review.</p>
+        <div class="clinic-panel appointments-empty">
+
+            <div class="appointments-empty-icon">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="36"
+                     height="36"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.6"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <circle cx="12" cy="12" r="10" />
+
+                    <path d="M8 12l3 3 5-6" />
+
+                </svg>
+
+            </div>
+
+            <h2 class="h5 fw-semibold mb-2">
+                All requests reviewed
+            </h2>
+
+            <p class="text-secondary mb-0">
+                No appointments are currently awaiting review.
+            </p>
+
+        </div>
     }
     else
     {
-        <div class="table-responsive">
-            <table class="table table-hover align-middle" aria-labelledby="pending-heading">
-                <thead>
-                    <tr>
-                        <th scope="col">Date and time</th>
-                        <th scope="col">Pet</th>
-                        <th scope="col">Service</th>
+        <div class="appointments-table-container">
 
-                        @* Only the admin's queue includes appointments for multiple veterinarians. *@
-                        @if (isAdmin)
-                        {
-                            <th scope="col">Veterinarian</th>
-                        }
+            <div class="table-responsive">
 
-                        <th scope="col" class="text-end">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var appointment in Model)
-                    {
+                <table class="table table-hover align-middle mb-0"
+                       aria-labelledby="pending-heading">
+
+                    <thead>
+
                         <tr>
-                            <td class="text-nowrap">
-                                @appointment.ScheduledFor.ToString("dd/MM/yyyy HH:mm")
-                            </td>
-                            <td>@appointment.PetName</td>
-                            <td>@appointment.ServiceNameAtBooking</td>
 
+                            <th scope="col">Date and time</th>
+
+                            <th scope="col">Pet</th>
+
+                            <th scope="col">Service</th>
+
+                            @* Administrators can review requests for all veterinarians. *@
                             @if (isAdmin)
                             {
-                                <td>@appointment.VeterinarianName</td>
+                                <th scope="col">Veterinarian</th>
                             }
 
-                            <td>
-                                <div class="d-flex flex-wrap justify-content-end gap-2">
-                                    @* Reviewers can read the owner's note before making a decision. *@
-                                    <a asp-action="Details"
-                                       asp-route-id="@appointment.Id"
-                                       class="btn btn-outline-secondary btn-sm">
-                                        Details
-                                    </a>
+                            <th scope="col" class="text-end">
+                                Actions
+                            </th>
 
-                                    <form asp-action="Approve"
-                                          asp-route-id="@appointment.Id"
-                                          method="post">
-                                        <button type="submit" class="btn btn-outline-success btn-sm">
-                                            Approve
-                                        </button>
-                                    </form>
-
-                                    <form asp-action="Reject"
-                                          asp-route-id="@appointment.Id"
-                                          method="post"
-                                          onsubmit="return confirm('Reject this appointment request?');">
-                                        <button type="submit" class="btn btn-outline-danger btn-sm">
-                                            Reject
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
                         </tr>
-                    }
-                </tbody>
-            </table>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var appointment in Model)
+                        {
+                            <tr>
+
+                                <td class="text-nowrap">
+
+                                    <div class="appointment-date">
+
+                                        @appointment.ScheduledFor.ToString("dd/MM/yyyy")
+
+                                    </div>
+
+                                    <div class="appointment-time">
+
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                             width="14"
+                                             height="14"
+                                             viewBox="0 0 24 24"
+                                             fill="none"
+                                             stroke="currentColor"
+                                             stroke-width="1.8"
+                                             stroke-linecap="round"
+                                             stroke-linejoin="round"
+                                             aria-hidden="true">
+
+                                            <circle cx="12" cy="12" r="9" />
+
+                                            <path d="M12 7v5l3 2" />
+
+                                        </svg>
+
+                                        @appointment.ScheduledFor.ToString("HH:mm")
+
+                                    </div>
+
+                                </td>
+
+                                <th scope="row" class="appointment-pet">
+
+                                    @appointment.PetName
+
+                                </th>
+
+                                <td>
+
+                                    @appointment.ServiceNameAtBooking
+
+                                </td>
+
+                                @if (isAdmin)
+                                {
+                                    <td>
+
+                                        @appointment.VeterinarianName
+
+                                    </td>
+                                }
+
+                                <td>
+
+                                    <div class="appointment-actions">
+
+                                        @* Review the owner's note before making a decision. *@
+                                        <a asp-action="Details"
+                                           asp-route-id="@appointment.Id"
+                                           class="btn btn-outline-secondary btn-sm"
+                                           aria-label="View appointment details for @appointment.PetName">
+
+                                            Details
+
+                                        </a>
+
+                                        @* Approval is submitted through POST to change the appointment status. *@
+                                        <form asp-action="Approve"
+                                              asp-route-id="@appointment.Id"
+                                              method="post">
+
+                                            <button type="submit"
+                                                    class="btn btn-outline-success btn-sm"
+                                                    aria-label="Approve appointment for @appointment.PetName">
+
+                                                <svg xmlns="http://www.w3.org/2000/svg"
+                                                     width="15"
+                                                     height="15"
+                                                     viewBox="0 0 24 24"
+                                                     fill="none"
+                                                     stroke="currentColor"
+                                                     stroke-width="2"
+                                                     stroke-linecap="round"
+                                                     stroke-linejoin="round"
+                                                     class="me-1"
+                                                     aria-hidden="true">
+
+                                                    <path d="M5 12l4 4L19 6" />
+
+                                                </svg>
+
+                                                Approve
+
+                                            </button>
+
+                                        </form>
+
+                                        @* Require confirmation before rejecting an appointment. *@
+                                        <form asp-action="Reject"
+                                              asp-route-id="@appointment.Id"
+                                              method="post"
+                                              onsubmit="return confirm('Are you sure you want to reject this appointment request?');">
+
+                                            <button type="submit"
+                                                    class="btn btn-outline-danger btn-sm"
+                                                    aria-label="Reject appointment for @appointment.PetName">
+
+                                                <svg xmlns="http://www.w3.org/2000/svg"
+                                                     width="15"
+                                                     height="15"
+                                                     viewBox="0 0 24 24"
+                                                     fill="none"
+                                                     stroke="currentColor"
+                                                     stroke-width="2"
+                                                     stroke-linecap="round"
+                                                     stroke-linejoin="round"
+                                                     class="me-1"
+                                                     aria-hidden="true">
+
+                                                    <path d="M6 6l12 12M18 6L6 18" />
+
+                                                </svg>
+
+                                                Reject
+
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
         </div>
     }
+
 </section>

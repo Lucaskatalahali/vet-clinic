@@ -3,87 +3,283 @@
 
 @{
     ViewData["Title"] = "My appointments";
+
+    // Use a consistent timestamp when checking cancellation eligibility.
+    var now = DateTimeOffset.UtcNow;
 }
 
-<section class="py-3" aria-labelledby="appointments-heading">
-    <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <h1 id="appointments-heading" class="h3 fw-semibold mb-0" style="color: #2E4A62;">
-            @ViewData["Title"]
-        </h1>
+<section class="appointments-page"
+         aria-labelledby="appointments-heading">
+
+    <header class="appointments-header">
+
+        <div>
+
+            <h1 id="appointments-heading"
+                class="appointments-title">
+
+                My appointments
+
+            </h1>
+
+            <p class="appointments-description">
+                Manage your upcoming appointments and review past visits.
+            </p>
+
+        </div>
 
         <a asp-action="Create"
-           class="btn"
-           style="background-color: #F2B84B; color: #212529;">
-            Book an appointment
+           class="btn btn-clinic-action px-4 py-2">
+
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="18"
+                 height="18"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 class="me-1"
+                 aria-hidden="true">
+
+                <path d="M12 5v14M5 12h14" />
+
+            </svg>
+
+            Book appointment
+
         </a>
+
     </header>
 
-    @if (TempData["SuccessMessage"] is string message)
+    @* Display feedback after booking or cancelling an appointment. *@
+    @if (TempData["SuccessMessage"] is string successMessage)
     {
-        <div class="alert alert-success" role="status">@message</div>
+        <div class="alert alert-success" role="status">
+
+            @successMessage
+
+        </div>
     }
 
     @if (TempData["ErrorMessage"] is string errorMessage)
     {
-        <div class="alert alert-warning" role="alert">@errorMessage</div>
+        <div class="alert alert-warning" role="alert">
+
+            @errorMessage
+
+        </div>
     }
 
     @if (Model.Count == 0)
     {
-        <p class="text-secondary">You have no appointments yet.</p>
+        <div class="clinic-panel appointments-empty">
+
+            <div class="appointments-empty-icon">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="36"
+                     height="36"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.6"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <rect x="3" y="5"
+                          width="18" height="16"
+                          rx="2" />
+
+                    <path d="M16 3v4M8 3v4M3 10h18" />
+
+                    <path d="M12 13v5M9.5 15.5h5" />
+
+                </svg>
+
+            </div>
+
+            <h2 class="h5 fw-semibold mb-2">
+                No appointments yet
+            </h2>
+
+            <p class="text-secondary mb-4">
+                Schedule your pet's first visit with our veterinary team.
+            </p>
+
+            <a asp-action="Create"
+               class="btn btn-clinic-primary px-4">
+
+                Book your first appointment
+
+            </a>
+
+        </div>
     }
     else
     {
-        <div class="table-responsive">
-            <table class="table table-hover align-middle" aria-labelledby="appointments-heading">
-                <thead>
-                    <tr>
-                        <th scope="col">Date and time</th>
-                        <th scope="col">Pet</th>
-                        <th scope="col">Service</th>
-                        <th scope="col">Veterinarian</th>
-                        <th scope="col">Status</th>
-                        <th scope="col" class="text-end">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var appointment in Model)
-                    {
-                        <tr>
-                            <td class="text-nowrap">
-                                @appointment.ScheduledFor.ToString("dd/MM/yyyy HH:mm")
-                            </td>
-                            <td>@appointment.PetName</td>
-                            <td>@appointment.ServiceNameAtBooking</td>
-                            <td>@appointment.VeterinarianName</td>
-                            <td>@appointment.Status</td>
-                            <td class="text-end">
-                                <div class="d-flex flex-wrap justify-content-end gap-2">
-                                    @* Owners can open the details in any status to review their appointment history. *@
-                                    <a asp-action="Details"
-                                       asp-route-id="@appointment.Id"
-                                       class="btn btn-outline-secondary btn-sm">
-                                        Details
-                                    </a>
+        <div class="appointments-table-container">
 
-                                    @if (appointment.ScheduledFor > DateTimeOffset.UtcNow &&
-                                         (appointment.Status is AppointmentStatus.Pending or AppointmentStatus.Approved))
-                                    {
-                                        <form asp-action="Cancel"
-                                              asp-route-id="@appointment.Id"
-                                              method="post"
-                                              onsubmit="return confirm('Cancel this appointment?');">
-                                            <button type="submit" class="btn btn-outline-danger btn-sm">
-                                                Cancel appointment
-                                            </button>
-                                        </form>
-                                    }
-                                </div>
-                            </td>
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0"
+                       aria-labelledby="appointments-heading">
+
+                    <thead>
+
+                        <tr>
+                            <th scope="col">Date and time</th>
+                            <th scope="col">Pet</th>
+                            <th scope="col">Service</th>
+                            <th scope="col">Veterinarian</th>
+                            <th scope="col">Status</th>
+                            <th scope="col" class="text-end">Actions</th>
                         </tr>
-                    }
-                </tbody>
-            </table>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var appointment in Model)
+                        {
+                            // Each appointment status has a dedicated visual style.
+                            var statusClass = appointment.Status switch
+                            {
+                                AppointmentStatus.Pending =>
+                                    "status-pending",
+
+                                AppointmentStatus.Approved =>
+                                    "status-approved",
+
+                                AppointmentStatus.Completed =>
+                                    "status-completed",
+
+                                AppointmentStatus.Rejected =>
+                                    "status-rejected",
+
+                                AppointmentStatus.Cancelled =>
+                                    "status-cancelled",
+
+                                _ => "status-cancelled"
+                            };
+
+                            // The service independently validates cancellation requests.
+                            var canCancel =
+                                appointment.ScheduledFor > now &&
+                                (appointment.Status is
+                                    AppointmentStatus.Pending or
+                                    AppointmentStatus.Approved);
+
+                            <tr>
+
+                                <td class="text-nowrap">
+
+                                    <div class="appointment-date">
+
+                                        @appointment.ScheduledFor.ToString("dd/MM/yyyy")
+
+                                    </div>
+
+                                    <div class="appointment-time">
+
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                             width="14"
+                                             height="14"
+                                             viewBox="0 0 24 24"
+                                             fill="none"
+                                             stroke="currentColor"
+                                             stroke-width="1.8"
+                                             stroke-linecap="round"
+                                             stroke-linejoin="round"
+                                             aria-hidden="true">
+
+                                            <circle cx="12" cy="12" r="9" />
+
+                                            <path d="M12 7v5l3 2" />
+
+                                        </svg>
+
+                                        @appointment.ScheduledFor.ToString("HH:mm")
+
+                                    </div>
+
+                                </td>
+
+                                <th scope="row" class="appointment-pet">
+
+                                    @appointment.PetName
+
+                                </th>
+
+                                <td>
+
+                                    @appointment.ServiceNameAtBooking
+
+                                </td>
+
+                                <td>
+
+                                    @appointment.VeterinarianName
+
+                                </td>
+
+                                <td>
+
+                                    <span class="appointment-status @statusClass">
+
+                                        @appointment.Status
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <div class="appointment-actions">
+
+                                        <a asp-action="Details"
+                                           asp-route-id="@appointment.Id"
+                                           class="btn btn-outline-secondary btn-sm"
+                                           aria-label="View appointment details for @appointment.PetName">
+
+                                            Details
+
+                                        </a>
+
+                                        @if (canCancel)
+                                        {
+                                            <form asp-action="Cancel"
+                                                  asp-route-id="@appointment.Id"
+                                                  method="post"
+                                                  onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+
+                                                <button type="submit"
+                                                        class="btn btn-outline-danger btn-sm"
+                                                        aria-label="Cancel appointment for @appointment.PetName">
+
+                                                    Cancel
+
+                                                </button>
+
+                                            </form>
+                                        }
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
         </div>
     }
+
 </section>
