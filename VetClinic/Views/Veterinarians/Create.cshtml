@@ -4,136 +4,272 @@
     ViewData["Title"] = "Register veterinarian";
 }
 
-<div class="py-3" style="max-width: 46rem;">
-    <h1 class="h3 fw-semibold mb-4" style="color: #2E4A62;">
-        @ViewData["Title"]
-    </h1>
+<section class="booking-page" aria-labelledby="vet-create-heading">
 
-    <form asp-action="Create" method="post">
-        <div asp-validation-summary="ModelOnly"
-             class="text-danger"
-             role="alert"></div>
+    <a asp-action="List" class="pet-back-link">
+        &larr; Back to veterinarians
+    </a>
 
-        <div class="row g-3">
-            <div class="col-md-6">
-                <label asp-for="Name" class="form-label fw-semibold"></label>
-                <input asp-for="Name"
-                       class="form-control"
-                       maxlength="100"
-                       aria-describedby="name-error" />
-                <span asp-validation-for="Name"
-                      id="name-error"
-                      class="text-danger small"></span>
-            </div>
+    <header class="booking-header">
 
-            <div class="col-md-6">
-                <label asp-for="Email" class="form-label fw-semibold"></label>
-                <input asp-for="Email"
-                       type="email"
-                       class="form-control"
-                       aria-describedby="email-error" />
-                <span asp-validation-for="Email"
-                      id="email-error"
-                      class="text-danger small"></span>
-            </div>
+        <div class="booking-icon" aria-hidden="true">
 
-            <div class="col-md-6">
-                <label asp-for="LicenseNumber" class="form-label fw-semibold"></label>
-                <input asp-for="LicenseNumber"
-                       class="form-control"
-                       maxlength="50"
-                       aria-describedby="license-error" />
-                <span asp-validation-for="LicenseNumber"
-                      id="license-error"
-                      class="text-danger small"></span>
-            </div>
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="28"
+                 height="28"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+                <circle cx="9" cy="7" r="4" />
+                <path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2" />
+                <path d="M19 8v6" />
+                <path d="M16 11h6" />
+            </svg>
 
-            <div class="col-md-6">
-                <label asp-for="PhoneNumber" class="form-label fw-semibold"></label>
-                <input asp-for="PhoneNumber"
-                       type="tel"
-                       class="form-control"
-                       aria-describedby="phone-error" />
-                <span asp-validation-for="PhoneNumber"
-                      id="phone-error"
-                      class="text-danger small"></span>
-            </div>
-
-            <div class="col-md-6">
-                <label asp-for="Password" class="form-label fw-semibold"></label>
-                <input asp-for="Password"
-                       type="password"
-                       class="form-control"
-                       autocomplete="new-password"
-                       aria-describedby="password-error" />
-                <span asp-validation-for="Password"
-                      id="password-error"
-                      class="text-danger small"></span>
-            </div>
-
-            <div class="col-md-6">
-                <label asp-for="ConfirmPassword" class="form-label fw-semibold"></label>
-                <input asp-for="ConfirmPassword"
-                       type="password"
-                       class="form-control"
-                       autocomplete="new-password"
-                       aria-describedby="confirm-password-error" />
-                <span asp-validation-for="ConfirmPassword"
-                      id="confirm-password-error"
-                      class="text-danger small"></span>
-            </div>
         </div>
 
-        <fieldset class="mt-4">
-            <legend class="h5 mb-1" style="color: #2E4A62;">
-                Specialties and services
-            </legend>
+        <div>
+            <h1 id="vet-create-heading" class="booking-title">
+                Register veterinarian
+            </h1>
 
-            <p id="selection-help" class="small text-secondary mb-3">
-                Select at least one clinic service. To select multiple options,
-                hold Ctrl (Windows) or Command (Mac) while clicking.
+            <p class="booking-description">
+                Create a professional profile and account for a new veterinarian.
             </p>
+        </div>
 
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <label asp-for="SelectedSpecialtyIds"
-                           class="form-label fw-semibold"></label>
-                    <select asp-for="SelectedSpecialtyIds"
-                            asp-items="Model.SpecialtyOptions"
-                            class="form-select"
-                            multiple
-                            size="5"
-                            aria-describedby="selection-help specialties-error">
-                    </select>
-                    <span asp-validation-for="SelectedSpecialtyIds"
-                          id="specialties-error"
-                          class="text-danger small"></span>
-                </div>
+    </header>
 
-                <div class="col-md-6">
-                    <label asp-for="SelectedClinicServiceIds"
-                           class="form-label fw-semibold"></label>
-                    <select asp-for="SelectedClinicServiceIds"
-                            asp-items="Model.ClinicServiceOptions"
-                            class="form-select"
-                            multiple
-                            size="5"
-                            aria-describedby="selection-help services-error">
-                    </select>
-                    <span asp-validation-for="SelectedClinicServiceIds"
-                          id="services-error"
-                          class="text-danger small"></span>
-                </div>
+    <div class="clinic-panel booking-panel">
+
+        <form asp-action="Create" method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"
+                 role="alert">
             </div>
-        </fieldset>
 
-        <button type="submit"
-                class="btn px-3 text-white mt-4"
-                style="background-color: #2E4A62;">
-            Register veterinarian
-        </button>
-    </form>
-</div>
+            @* Professional information associated with the veterinarian. *@
+            <fieldset>
+
+                <legend class="vet-section-title">
+                    Professional information
+                </legend>
+
+                <div class="row g-4">
+
+                    <div class="col-12">
+
+                        <label asp-for="Name" class="form-label"></label>
+
+                        <input asp-for="Name"
+                               class="form-control"
+                               maxlength="100"
+                               placeholder="Enter the veterinarian's full name"
+                               aria-describedby="name-error" />
+
+                        <span asp-validation-for="Name"
+                              id="name-error"
+                              class="text-danger small">
+                        </span>
+
+                    </div>
+
+                    <div class="col-12 col-md-6">
+
+                        <label asp-for="LicenseNumber"
+                               class="form-label">
+                        </label>
+
+                        <input asp-for="LicenseNumber"
+                               class="form-control"
+                               maxlength="50"
+                               placeholder="Enter the license number"
+                               aria-describedby="license-error" />
+
+                        <span asp-validation-for="LicenseNumber"
+                              id="license-error"
+                              class="text-danger small">
+                        </span>
+
+                    </div>
+
+                    <div class="col-12 col-md-6">
+
+                        <label asp-for="PhoneNumber"
+                               class="form-label">
+                        </label>
+
+                        <input asp-for="PhoneNumber"
+                               type="tel"
+                               class="form-control"
+                               placeholder="Enter the phone number"
+                               aria-describedby="phone-error" />
+
+                        <span asp-validation-for="PhoneNumber"
+                              id="phone-error"
+                              class="text-danger small">
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </fieldset>
+
+            @* These credentials are used to create the Identity account. *@
+            <fieldset class="border-top mt-4 pt-4">
+
+                <legend class="vet-section-title">
+                    Account credentials
+                </legend>
+
+                <div class="row g-4">
+
+                    <div class="col-12">
+
+                        <label asp-for="Email" class="form-label"></label>
+
+                        <input asp-for="Email"
+                               type="email"
+                               class="form-control"
+                               placeholder="veterinarian@example.com"
+                               aria-describedby="email-error" />
+
+                        <span asp-validation-for="Email"
+                              id="email-error"
+                              class="text-danger small">
+                        </span>
+
+                    </div>
+
+                    <div class="col-12 col-md-6">
+
+                        <label asp-for="Password"
+                               class="form-label">
+                        </label>
+
+                        <input asp-for="Password"
+                               type="password"
+                               class="form-control"
+                               autocomplete="new-password"
+                               placeholder="Enter a password"
+                               aria-describedby="password-error" />
+
+                        <span asp-validation-for="Password"
+                              id="password-error"
+                              class="text-danger small">
+                        </span>
+
+                    </div>
+
+                    <div class="col-12 col-md-6">
+
+                        <label asp-for="ConfirmPassword"
+                               class="form-label">
+                        </label>
+
+                        <input asp-for="ConfirmPassword"
+                               type="password"
+                               class="form-control"
+                               autocomplete="new-password"
+                               placeholder="Confirm the password"
+                               aria-describedby="confirm-password-error" />
+
+                        <span asp-validation-for="ConfirmPassword"
+                              id="confirm-password-error"
+                              class="text-danger small">
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </fieldset>
+
+            @* A veterinarian must provide at least one clinic service. *@
+            <fieldset class="border-top mt-4 pt-4">
+
+                <legend class="vet-section-title mb-2">
+                    Specialties and services
+                </legend>
+
+                <p id="selection-help" class="vet-selection-help">
+                    Select at least one clinic service. Hold
+                    <strong>Ctrl</strong> (Windows) or
+                    <strong>Command</strong> (Mac) to select multiple options.
+                </p>
+
+                <div class="row g-4">
+
+                    <div class="col-12 col-md-6">
+
+                        <label asp-for="SelectedSpecialtyIds"
+                               class="form-label">
+                        </label>
+
+                        <select asp-for="SelectedSpecialtyIds"
+                                asp-items="Model.SpecialtyOptions"
+                                class="form-select vet-multiple-select"
+                                multiple
+                                size="5"
+                                aria-describedby="selection-help specialties-error">
+                        </select>
+
+                        <span asp-validation-for="SelectedSpecialtyIds"
+                              id="specialties-error"
+                              class="text-danger small">
+                        </span>
+
+                    </div>
+
+                    <div class="col-12 col-md-6">
+
+                        <label asp-for="SelectedClinicServiceIds"
+                               class="form-label">
+                        </label>
+
+                        <select asp-for="SelectedClinicServiceIds"
+                                asp-items="Model.ClinicServiceOptions"
+                                class="form-select vet-multiple-select"
+                                multiple
+                                size="5"
+                                aria-describedby="selection-help services-error">
+                        </select>
+
+                        <span asp-validation-for="SelectedClinicServiceIds"
+                              id="services-error"
+                              class="text-danger small">
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </fieldset>
+
+            <div class="booking-actions mt-4">
+
+                <a asp-action="List"
+                   class="btn btn-outline-secondary px-4">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="btn btn-clinic-primary px-4">
+                    Register veterinarian
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

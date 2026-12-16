@@ -4,61 +4,126 @@
     ViewData["Title"] = "Delete vaccination record";
 }
 
-<article class="py-3" style="max-width: 36rem;">
-    <header class="border-bottom pb-3 mb-4">
-        <h1 class="h3 fw-semibold mb-1" style="color: #2E4A62;">
-            Delete vaccination record
-        </h1>
+<article class="pet-delete-page">
 
-        <p class="text-secondary mb-0">
-            @Model.PetName
-        </p>
-    </header>
+    <a asp-controller="Appointments"
+       asp-action="Details"
+       asp-route-id="@Model.AppointmentId"
+       class="pet-back-link">
+        &larr; Back to appointment details
+    </a>
 
-    <div class="alert alert-warning" role="alert">
-        <strong>This action cannot be undone.</strong>
+    <div class="clinic-panel pet-delete-panel">
 
-        <p class="mb-0 mt-1">
-            Only delete this record if the vaccination was recorded
-            incorrectly. The associated appointment will be preserved.
-        </p>
+        <header class="pet-delete-header">
+
+            <div class="pet-delete-icon" aria-hidden="true">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="32"
+                     height="32"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="M3 6h18" />
+                    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                    <path d="M5 6l1 14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-14" />
+                    <path d="M10 10v7" />
+                    <path d="M14 10v7" />
+                </svg>
+
+            </div>
+
+            <h1 class="pet-delete-title">
+                Delete vaccination record?
+            </h1>
+
+            <p class="pet-delete-description">
+                Review the vaccination details before confirming removal.
+            </p>
+
+        </header>
+
+        @* Identify the exact vaccination record before permanent removal. *@
+        <dl class="pet-card-information">
+
+            <div class="pet-information-row">
+                <dt>Pet</dt>
+                <dd>@Model.PetName</dd>
+            </div>
+
+            <div class="pet-information-row">
+                <dt>Vaccine</dt>
+                <dd>@Model.VaccineName</dd>
+            </div>
+
+            <div class="pet-information-row">
+                <dt>Administered on</dt>
+                <dd>
+                    @Model.AdministeredOn.ToString("dd/MM/yyyy")
+                </dd>
+            </div>
+
+            <div class="pet-information-row">
+                <dt>Next dose</dt>
+                <dd>
+                    @(Model.NextDoseDate?.ToString("dd/MM/yyyy")
+                        ?? "Not specified")
+                </dd>
+            </div>
+
+        </dl>
+
+        <div class="alert alert-danger pet-delete-warning"
+             role="alert">
+
+            <h2 class="h6 fw-bold mb-3">
+                This action cannot be undone
+            </h2>
+
+            <p>
+                Only delete this record if the vaccination was
+                recorded incorrectly.
+            </p>
+
+            <ul class="mb-0 ps-3">
+                <li>
+                    The vaccination record will be permanently deleted.
+                </li>
+
+                <li>
+                    The associated appointment will be preserved.
+                </li>
+            </ul>
+
+        </div>
+
+        @* Permanent deletion requires an explicit POST confirmation. *@
+        <form asp-action="Delete"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            <div class="booking-actions mt-4">
+
+                <a asp-controller="Appointments"
+                   asp-action="Details"
+                   asp-route-id="@Model.AppointmentId"
+                   class="btn btn-outline-secondary px-4">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="btn btn-danger px-4">
+                    Delete record
+                </button>
+
+            </div>
+
+        </form>
+
     </div>
 
-    <dl class="row mb-4">
-        <dt class="col-sm-5">Pet</dt>
-        <dd class="col-sm-7">@Model.PetName</dd>
-
-        <dt class="col-sm-5">Vaccine</dt>
-        <dd class="col-sm-7">@Model.VaccineName</dd>
-
-        <dt class="col-sm-5">Administered on</dt>
-        <dd class="col-sm-7">
-            @Model.AdministeredOn.ToString("dd/MM/yyyy")
-        </dd>
-
-        <dt class="col-sm-5">Next dose</dt>
-        <dd class="col-sm-7">
-            @(Model.NextDoseDate?.ToString("dd/MM/yyyy")
-                ?? "Not specified")
-        </dd>
-    </dl>
-
-    @* Deletion requires an explicit POST confirmation. *@
-    <form asp-action="Delete"
-          asp-route-id="@Model.Id"
-          method="post">
-
-        <div class="d-flex flex-wrap gap-2">
-            <button type="submit" class="btn btn-danger">
-                Delete record
-            </button>
-
-            <a asp-controller="Appointments"
-               asp-action="Details"
-               asp-route-id="@Model.AppointmentId"
-               class="btn btn-outline-secondary">
-                Cancel
-            </a>
-        </div>
-    </form>
 </article>

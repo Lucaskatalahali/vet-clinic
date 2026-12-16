@@ -2,118 +2,251 @@
 
 @{
     ViewData["Title"] = $"Veterinarian details - {Model.Name}";
+
+    var isAdmin = User.IsInRole("Admin");
+
+    // The current route identifies the veterinarian whose profile is open.
+    var veterinarianId = ViewContext.RouteData.Values["id"]?.ToString();
 }
 
-<article class="py-3" style="max-width: 46rem;">
-    <header class="border-bottom pb-3 mb-4">
-        <h1 class="h3 fw-semibold mb-1" style="color: #2E4A62;">
-            @Model.Name
-        </h1>
-        <p class="text-secondary mb-0">Veterinarian profile</p>
-        @if (User.IsInRole("Admin"))
-        {
-            // The "id" in the current URL identifies the veterinarian whose profile is open.
-            var veterinarianId = ViewContext.RouteData.Values["id"]?.ToString();
+<article class="vet-details-page">
 
-            <a asp-controller="VeterinarianAvailability"
-               asp-action="Index"
-               asp-route-veterinarianId="@veterinarianId"
-               class="btn btn-outline-secondary btn-sm mt-3">
-                Manage availability
-            </a>
-        }
-    </header>
+    @if (isAdmin)
+    {
+        <a asp-action="List" class="pet-back-link">
+            &larr; Back to veterinarians
+        </a>
+    }
 
     @if (TempData["SuccessMessage"] is string message)
     {
-        <div class="alert alert-success" role="status">@message</div>
+        <div class="alert alert-success" role="status">
+            @message
+        </div>
     }
 
-    <section class="mb-4" aria-labelledby="profile-heading">
-        <h2 id="profile-heading" class="h5 mb-3" style="color: #2E4A62;">
-            Professional details
-        </h2>
+    @* Professional information shared by administrators and veterinarians. *@
+    <section class="clinic-panel vet-profile-panel mb-4"
+             aria-labelledby="vet-name">
 
-        <dl class="row mb-0">
-            <dt class="col-sm-4">License number</dt>
-            <dd class="col-sm-8 text-break">@Model.LicenseNumber</dd>
+        <header class="vet-profile-header">
 
-            <dt class="col-sm-4">Email</dt>
-            <dd class="col-sm-8 text-break">
-                <a href="mailto:@Model.Email">@Model.Email</a>
-            </dd>
+            <div class="vet-profile-identity">
 
-            <dt class="col-sm-4">Phone number</dt>
-            <dd class="col-sm-8">
-                @if (string.IsNullOrWhiteSpace(Model.PhoneNumber))
-                {
-                    <span class="text-secondary">Not provided</span>
-                }
-                else
-                {
-                    <a href="tel:@Model.PhoneNumber">@Model.PhoneNumber</a>
-                }
-            </dd>
-            <dt class="col-sm-4">Status</dt>
-            <dd class="col-sm-8">
-                <span class="badge rounded-pill @(Model.IsActive ? "bg-success" : "bg-secondary")">
-                    @(Model.IsActive ? "Active" : "Inactive")
-                </span>
-            </dd>
-        </dl>
-    </section>
+                <div class="vet-profile-avatar" aria-hidden="true">
 
-    <section class="mb-4" aria-labelledby="specialties-heading">
-        <h2 id="specialties-heading" class="h5 mb-3" style="color: #2E4A62;">
-            Specialties
-        </h2>
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         width="36"
+                         height="36"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.7"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+                        <circle cx="12" cy="7" r="4" />
+                        <path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2" />
+                        <path d="M12 15v6" />
+                        <path d="M9 18h6" />
+                    </svg>
 
-        @if (Model.Specialties.Count == 0)
-        {
-            <p class="text-secondary mb-0">No specialties assigned.</p>
-        }
-        else
-        {
-            <ul class="d-flex flex-wrap gap-2 list-unstyled mb-0">
-                @foreach (var specialty in Model.Specialties)
-                {
-                    <li class="border rounded-pill px-3 py-1"
-                        style="background-color: #F7FBFA; color: #2E4A62;">
-                        @specialty.Name
-                    </li>
-                }
-            </ul>
-        }
-    </section>
+                </div>
 
-    <section aria-labelledby="services-heading">
-        <h2 id="services-heading" class="h5 mb-3" style="color: #2E4A62;">
-            Clinic services
-        </h2>
+                <div>
+                    <h1 id="vet-name" class="vet-profile-name">
+                        @Model.Name
+                    </h1>
 
-        @if (Model.ClinicServices.Count == 0)
-        {
-            <p class="text-secondary mb-0">No clinic services assigned.</p>
-        }
-        else
-        {
-            <ul class="list-group">
-                @foreach (var service in Model.ClinicServices)
-                {
-                    <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
-                        <span>@service.Name</span>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
 
-                        @if (service.IsActive)
+                        <span class="vet-profile-role">
+                            Veterinarian
+                        </span>
+
+                        <span class="management-status
+                            @(Model.IsActive
+                                ? "management-active"
+                                : "management-inactive")">
+
+                            @(Model.IsActive ? "Active" : "Inactive")
+
+                        </span>
+
+                    </div>
+                </div>
+
+            </div>
+
+            @* Administrators manage availability while veterinarians view their own schedule. *@
+            @if (isAdmin || User.IsInRole("Veterinarian"))
+            {
+                <a asp-controller="VeterinarianAvailability"
+                   asp-action="Index"
+                   asp-route-veterinarianId="@veterinarianId"
+                   class="btn btn-clinic-primary px-4">
+
+                    @(isAdmin ? "Manage availability" : "My availability")
+
+                </a>
+            }
+
+        </header>
+
+        <div class="vet-profile-information">
+
+            <h2 class="vet-section-title">
+                Professional details
+            </h2>
+
+            <dl class="row g-4 mb-0">
+
+                <div class="col-12 col-md-4">
+
+                    <dt class="vet-detail-label">
+                        License number
+                    </dt>
+
+                    <dd class="vet-detail-value">
+                        @Model.LicenseNumber
+                    </dd>
+
+                </div>
+
+                <div class="col-12 col-md-4">
+
+                    <dt class="vet-detail-label">
+                        Email
+                    </dt>
+
+                    <dd class="vet-detail-value">
+                        <a href="mailto:@Model.Email"
+                           class="vet-contact-link">
+                            @Model.Email
+                        </a>
+                    </dd>
+
+                </div>
+
+                <div class="col-12 col-md-4">
+
+                    <dt class="vet-detail-label">
+                        Phone number
+                    </dt>
+
+                    <dd class="vet-detail-value">
+
+                        @* Phone numbers are optional during registration. *@
+                        @if (string.IsNullOrWhiteSpace(Model.PhoneNumber))
                         {
-                            <span class="badge rounded-pill bg-success">Active</span>
+                            <span class="text-secondary fw-normal">
+                                Not provided
+                            </span>
                         }
                         else
                         {
-                            <span class="badge rounded-pill bg-secondary">Inactive</span>
+                            <a href="tel:@Model.PhoneNumber"
+                               class="vet-contact-link">
+                                @Model.PhoneNumber
+                            </a>
                         }
+
+                    </dd>
+
+                </div>
+
+            </dl>
+
+        </div>
+
+    </section>
+
+    @* Display all specialties assigned to the veterinarian. *@
+    <section class="clinic-panel vet-profile-panel mb-4"
+             aria-labelledby="specialties-heading">
+
+        <header class="vet-section-header">
+
+            <h2 id="specialties-heading" class="vet-section-title mb-0">
+                Specialties
+            </h2>
+
+            <span class="vet-section-count">
+                @Model.Specialties.Count
+            </span>
+
+        </header>
+
+        @if (Model.Specialties.Count == 0)
+        {
+            <p class="text-secondary mb-0">
+                No specialties assigned.
+            </p>
+        }
+        else
+        {
+            <ul class="vet-specialties-list">
+
+                @foreach (var specialty in Model.Specialties)
+                {
+                    <li class="vet-specialty">
+                        @specialty.Name
                     </li>
                 }
+
             </ul>
         }
+
     </section>
+
+    @* Inactive services remain visible for administrative reference. *@
+    <section class="clinic-panel vet-profile-panel"
+             aria-labelledby="services-heading">
+
+        <header class="vet-section-header">
+
+            <h2 id="services-heading" class="vet-section-title mb-0">
+                Clinic services
+            </h2>
+
+            <span class="vet-section-count">
+                @Model.ClinicServices.Count
+            </span>
+
+        </header>
+
+        @if (Model.ClinicServices.Count == 0)
+        {
+            <p class="text-secondary mb-0">
+                No clinic services assigned.
+            </p>
+        }
+        else
+        {
+            <ul class="vet-services-list">
+
+                @foreach (var service in Model.ClinicServices)
+                {
+                    <li class="vet-service-item">
+
+                        <span class="vet-service-name">
+                            @service.Name
+                        </span>
+
+                        <span class="management-status
+                            @(service.IsActive
+                                ? "management-active"
+                                : "management-inactive")">
+
+                            @(service.IsActive ? "Active" : "Inactive")
+
+                        </span>
+
+                    </li>
+                }
+
+            </ul>
+        }
+
+    </section>
+
 </article>

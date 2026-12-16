@@ -1,26 +1,53 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using VetClinic.Dtos;
+using VetClinic.Models;
 using VetClinic.Services;
 using VetClinic.ViewModels;
 
 namespace VetClinic.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,Veterinarian")]
     [Route("Veterinarians/{veterinarianId}/Availability")]
     public class VeterinarianAvailabilityController : Controller
     {
         private readonly VeterinarianService _veterinarianService;
+        private readonly UserManager<User> _userManager;
 
-        public VeterinarianAvailabilityController(VeterinarianService veterinarianService)
+        public VeterinarianAvailabilityController(
+            VeterinarianService veterinarianService,
+            UserManager<User> userManager)
         {
             _veterinarianService = veterinarianService;
+            _userManager = userManager;
         }
 
         [HttpGet("")]
-        public async Task<IActionResult> Index([FromRoute] string veterinarianId)
+        public async Task<IActionResult> Index(
+            [FromRoute] string veterinarianId)
         {
-            var intervals = await _veterinarianService.ListAvailabilityAsync(veterinarianId);
+            // Administrators can view all schedules.
+            // Veterinarians can only view their own availability.
+            if (!User.IsInRole("Admin"))
+            {
+                var currentUserId = _userManager.GetUserId(User);
+
+                if (currentUserId is null)
+                {
+                    return Challenge();
+                }
+
+                // Prevent access to another veterinarian's schedule
+                // by manually changing the URL.
+                if (currentUserId != veterinarianId)
+                {
+                    return Forbid();
+                }
+            }
+
+            var intervals = await _veterinarianService
+                .ListAvailabilityAsync(veterinarianId);
 
             if (intervals is null)
             {
@@ -31,9 +58,11 @@ namespace VetClinic.Controllers
         }
 
         [HttpGet("Create")]
-        public async Task<IActionResult> Create([FromRoute] string veterinarianId)
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Create(
+            [FromRoute] string veterinarianId)
         {
-            // Verify the parent profile before opening a form for its schedule.
+            // Verify the parent profile before opening the availability form.
             if (await _veterinarianService.GetDetailsAsync(veterinarianId) is null)
             {
                 return NotFound();
@@ -43,6 +72,7 @@ namespace VetClinic.Controllers
         }
 
         [HttpPost("Create")]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
             [FromRoute] string veterinarianId,
@@ -60,11 +90,13 @@ namespace VetClinic.Controllers
         }
 
         [HttpGet("Edit/{id:int}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(
             [FromRoute] string veterinarianId,
             [FromRoute] int id)
         {
-            var interval = await _veterinarianService.GetAvailabilityAsync(veterinarianId, id);
+            var interval = await _veterinarianService
+                .GetAvailabilityAsync(veterinarianId, id);
 
             if (interval is null)
             {
@@ -82,6 +114,7 @@ namespace VetClinic.Controllers
         }
 
         [HttpPost("Edit/{id:int}")]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
             [FromRoute] string veterinarianId,
@@ -100,11 +133,13 @@ namespace VetClinic.Controllers
         }
 
         [HttpGet("Delete/{id:int}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(
             [FromRoute] string veterinarianId,
             [FromRoute] int id)
         {
-            var interval = await _veterinarianService.GetAvailabilityAsync(veterinarianId, id);
+            var interval = await _veterinarianService
+                .GetAvailabilityAsync(veterinarianId, id);
 
             if (interval is null)
             {
@@ -116,12 +151,14 @@ namespace VetClinic.Controllers
 
         [HttpPost("Delete/{id:int}")]
         [ActionName(nameof(Delete))]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(
             [FromRoute] string veterinarianId,
             [FromRoute] int id)
         {
-            var removed = await _veterinarianService.RemoveAvailabilityAsync(veterinarianId, id);
+            var removed = await _veterinarianService
+                .RemoveAvailabilityAsync(veterinarianId, id);
 
             if (!removed)
             {

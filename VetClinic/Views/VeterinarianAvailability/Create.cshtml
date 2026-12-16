@@ -2,61 +2,85 @@
 
 @{
     ViewData["Title"] = "Add availability";
+
     var veterinarianId = ViewContext.RouteData.Values["veterinarianId"]?.ToString();
 }
 
-<section class="py-3" style="max-width: 32rem;">
-    <h1 class="h3 fw-semibold mb-4" style="color: #2E4A62;">
-        @ViewData["Title"]
-    </h1>
+<section class="booking-page" aria-labelledby="availability-create-heading">
 
-    <form asp-action="Create" asp-route-veterinarianId="@veterinarianId" method="post">
-        @* The service reports overlaps and clinic opening-hour conflicts here. *@
-        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <a asp-action="Index"
+       asp-route-veterinarianId="@veterinarianId"
+       class="pet-back-link">
+        &larr; Back to availability
+    </a>
 
-        <div class="mb-3">
-            <label asp-for="DayOfWeek" class="form-label fw-semibold"></label>
-            <select asp-for="DayOfWeek"
-                    asp-items="Html.GetEnumSelectList<DayOfWeek>()"
-                    class="form-select"
-                    aria-describedby="day-error">
-                <option value="">Select a day</option>
-            </select>
-            <span asp-validation-for="DayOfWeek" id="day-error" class="text-danger small"></span>
+    <header class="booking-header">
+
+        <div class="booking-icon" aria-hidden="true">
+
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="28"
+                 height="28"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+                <rect x="3" y="5" width="18" height="16" rx="2" />
+                <path d="M16 3v4" />
+                <path d="M8 3v4" />
+                <path d="M3 10h18" />
+                <path d="M12 13v5" />
+                <path d="M9.5 15.5h5" />
+            </svg>
+
         </div>
 
-        <div class="row g-3 mb-4">
-            <div class="col-sm-6">
-                <label asp-for="StartTime" class="form-label fw-semibold"></label>
-                <input asp-for="StartTime"
-                       type="time"
-                       class="form-control"
-                       aria-describedby="start-error" />
-                <span asp-validation-for="StartTime" id="start-error" class="text-danger small"></span>
+        <div>
+            <h1 id="availability-create-heading" class="booking-title">
+                Add availability
+            </h1>
+
+            <p class="booking-description">
+                Add a new working interval to the veterinarian's weekly schedule.
+            </p>
+        </div>
+
+    </header>
+
+    <div class="clinic-panel booking-panel">
+
+        <form asp-action="Create"
+              asp-route-veterinarianId="@veterinarianId"
+              method="post">
+
+            <h2 class="vet-section-title">
+                Working hours
+            </h2>
+
+            @* Reuse the same availability fields for creation and editing. *@
+            <partial name="_AvailabilityForm" model="Model" />
+
+            <div class="booking-actions mt-4">
+
+                <a asp-action="Index"
+                   asp-route-veterinarianId="@veterinarianId"
+                   class="btn btn-outline-secondary px-4">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="btn btn-clinic-primary px-4">
+                    Save availability
+                </button>
+
             </div>
 
-            <div class="col-sm-6">
-                <label asp-for="EndTime" class="form-label fw-semibold"></label>
-                <input asp-for="EndTime"
-                       type="time"
-                       class="form-control"
-                       aria-describedby="end-error" />
-                <span asp-validation-for="EndTime" id="end-error" class="text-danger small"></span>
-            </div>
-        </div>
+        </form>
 
-        <div class="d-flex gap-2">
-            <button type="submit" class="btn text-white" style="background-color: #2E4A62;">
-                Save availability
-            </button>
+    </div>
 
-            <a asp-action="Index"
-               asp-route-veterinarianId="@veterinarianId"
-               class="btn btn-outline-secondary">
-                Cancel
-            </a>
-        </div>
-    </form>
 </section>
 
 @section Scripts {

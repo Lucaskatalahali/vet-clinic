@@ -2,34 +2,115 @@
 
 @{
     ViewData["Title"] = "Delete availability";
+
     var veterinarianId = ViewContext.RouteData.Values["veterinarianId"]?.ToString();
+
     var startTime = Model.StartTime.ToString("HH:mm");
     var endTime = Model.EndTime.ToString("HH:mm");
 }
 
-<section class="py-3" style="max-width: 36rem;">
-    <h1 class="h3 fw-semibold mb-3" style="color: #2E4A62;">
-        @ViewData["Title"]
-    </h1>
+<section class="pet-delete-page" aria-labelledby="delete-heading">
 
-    <p class="mb-4">
-        Remove this veterinarian's <strong>@Model.DayOfWeek</strong> availability
-        from <strong>@startTime</strong> to <strong>@endTime</strong>?
-    </p>
+    <a asp-action="Index"
+       asp-route-veterinarianId="@veterinarianId"
+       class="pet-back-link">
+        &larr; Back to availability
+    </a>
 
-    @* The GET displays this confirmation. Only the POST removes the selected interval. *@
-    <form asp-action="Delete"
-          asp-route-veterinarianId="@veterinarianId"
-          asp-route-id="@Model.Id"
-          method="post">
-        <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-danger">Delete interval</button>
+    <div class="clinic-panel pet-delete-panel">
 
-            <a asp-action="Index"
-               asp-route-veterinarianId="@veterinarianId"
-               class="btn btn-outline-secondary">
-                Cancel
-            </a>
+        <header class="pet-delete-header">
+
+            <div class="pet-delete-icon" aria-hidden="true">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="32"
+                     height="32"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <rect x="3" y="5" width="18" height="16" rx="2" />
+                    <path d="M16 3v4" />
+                    <path d="M8 3v4" />
+                    <path d="M3 10h18" />
+                    <path d="M10 14l4 4" />
+                    <path d="M14 14l-4 4" />
+                </svg>
+
+            </div>
+
+            <h1 id="delete-heading" class="pet-delete-title">
+                Delete availability?
+            </h1>
+
+            <p class="pet-delete-description">
+                Review the working interval before confirming removal.
+            </p>
+
+        </header>
+
+        @* Identify the exact interval selected for removal. *@
+        <dl class="pet-card-information">
+
+            <div class="pet-information-row">
+                <dt>Day of the week</dt>
+                <dd>@Model.DayOfWeek</dd>
+            </div>
+
+            <div class="pet-information-row">
+                <dt>Start time</dt>
+                <dd>@startTime</dd>
+            </div>
+
+            <div class="pet-information-row">
+                <dt>End time</dt>
+                <dd>@endTime</dd>
+            </div>
+
+        </dl>
+
+        <div class="alert alert-danger pet-delete-warning">
+
+            <h2 class="h6 fw-bold mb-3">
+                This action cannot be undone
+            </h2>
+
+            <p class="mb-0">
+                The working interval on
+                <strong>@Model.DayOfWeek</strong>
+                from <strong>@startTime</strong>
+                to <strong>@endTime</strong>
+                will be removed from the veterinarian's weekly schedule.
+            </p>
+
         </div>
-    </form>
+
+        @* Only the POST request removes the selected availability interval. *@
+        <form asp-action="Delete"
+              asp-route-veterinarianId="@veterinarianId"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            <div class="booking-actions mt-4">
+
+                <a asp-action="Index"
+                   asp-route-veterinarianId="@veterinarianId"
+                   class="btn btn-outline-secondary px-4">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="btn btn-danger px-4">
+                    Delete interval
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
 </section>

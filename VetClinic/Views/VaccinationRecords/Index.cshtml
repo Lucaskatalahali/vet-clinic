@@ -4,113 +4,185 @@
     ViewData["Title"] = "Vaccination records";
 }
 
-<article class="py-3">
-    <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+<article class="vaccination-page">
+
+    <a asp-controller="Pets"
+       asp-action="Details"
+       asp-route-id="@Model.History.PetId"
+       class="pet-back-link">
+        &larr; Back to pet details
+    </a>
+
+    <header class="booking-header">
+
+        <div class="booking-icon" aria-hidden="true">
+
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="28"
+                 height="28"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+                <rect x="5" y="4" width="14" height="17" rx="2" />
+                <rect x="9" y="2" width="6" height="4" rx="1" />
+                <path d="M12 10v6" />
+                <path d="M9 13h6" />
+            </svg>
+
+        </div>
+
         <div>
-            <h1 class="h3 fw-semibold mb-1" style="color: #2E4A62;">
+            <h1 class="booking-title">
                 Vaccination records
             </h1>
 
-            <p class="text-secondary mb-0">
-                @Model.History.PetName
+            <p class="booking-description">
+                Vaccination schedule and history for
+                <strong>@Model.History.PetName</strong>.
             </p>
         </div>
 
-        <a asp-controller="Pets"
-           asp-action="Details"
-           asp-route-id="@Model.History.PetId"
-           class="btn btn-outline-secondary">
-            Back to pet details
-        </a>
     </header>
 
-    @* Display only the latest expected dose for each vaccine. *@
-    <section class="mb-5" aria-labelledby="schedule-heading">
-        <h2 id="schedule-heading"
-            class="h5 fw-semibold mb-3"
-            style="color: #2E4A62;">
-            Vaccination schedule
-        </h2>
+    @* The service provides the latest expected dose for each vaccine. *@
+    <section class="clinic-panel vaccination-panel mb-4"
+             aria-labelledby="schedule-heading">
+
+        <header class="vaccination-section-header">
+
+            <div>
+                <h2 id="schedule-heading" class="vaccination-section-title">
+                    Vaccination schedule
+                </h2>
+
+                <p class="vaccination-section-description">
+                    Keep track of recommended vaccination dates.
+                </p>
+            </div>
+
+            <span class="vaccination-total">
+                @Model.Schedule.UpcomingDoses.Count
+            </span>
+
+        </header>
 
         @if (Model.Schedule.UpcomingDoses.Count == 0)
         {
-            <p class="text-secondary">
-                No upcoming vaccination dates have been recorded.
-            </p>
+            <div class="vaccination-empty">
+
+                <p class="mb-0">
+                    No upcoming vaccination dates have been recorded.
+                </p>
+
+            </div>
         }
         else
         {
-            <div class="table-responsive">
-                <table class="table table-hover align-middle"
-                       aria-labelledby="schedule-heading">
-                    <thead>
-                        <tr>
-                            <th scope="col">Vaccine</th>
-                            <th scope="col">Last dose</th>
-                            <th scope="col">Next dose</th>
-                            <th scope="col">Status</th>
-                        </tr>
-                    </thead>
+            <div class="row g-3">
 
-                    <tbody>
-                        @foreach (var dose in Model.Schedule.UpcomingDoses)
-                        {
-                            <tr>
-                                <th scope="row" class="fw-semibold">
+                @foreach (var dose in Model.Schedule.UpcomingDoses)
+                {
+                    // Only the visual representation depends on the status.
+                    var statusClass = dose.Status switch
+                    {
+                        "Overdue" => "dose-overdue",
+                        "Due today" => "dose-today",
+                        "Upcoming" => "dose-upcoming",
+                        _ => "dose-default"
+                    };
+
+                    <div class="col-12 col-md-6 col-xl-4">
+
+                        <article class="vaccination-dose-card @statusClass">
+
+                            <header class="vaccination-dose-header">
+
+                                <h3 class="vaccination-dose-name">
                                     @dose.VaccineName
-                                </th>
+                                </h3>
 
-                                <td class="text-nowrap">
-                                    @dose.LastDoseDate.ToString("dd/MM/yyyy")
-                                </td>
+                                <span class="vaccination-status">
+                                    @dose.Status
+                                </span>
 
-                                <td class="text-nowrap">
-                                    @dose.NextDoseDate.ToString("dd/MM/yyyy")
-                                </td>
+                            </header>
 
-                                <td>
-                                    @{
-                                        // Map the status provided by the service to its Bootstrap style.
-                                        var badgeClass = dose.Status switch
-                                        {
-                                            "Overdue" => "bg-danger",
-                                            "Due today" => "bg-warning text-dark",
-                                            "Upcoming" => "bg-success",
-                                            _ => "bg-secondary"
-                                        };
-                                    }
+                            <dl class="mb-0">
 
-                                    <span class="badge rounded-pill @badgeClass">
-                                        @dose.Status
-                                    </span>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+                                <div class="vaccination-next-date">
+
+                                    <dt>Next dose</dt>
+
+                                    <dd>
+                                        @dose.NextDoseDate.ToString("dd/MM/yyyy")
+                                    </dd>
+
+                                </div>
+
+                                <div class="vaccination-last-date">
+
+                                    <dt>Last dose</dt>
+
+                                    <dd>
+                                        @dose.LastDoseDate.ToString("dd/MM/yyyy")
+                                    </dd>
+
+                                </div>
+
+                            </dl>
+
+                        </article>
+
+                    </div>
+                }
+
             </div>
         }
+
     </section>
 
-    @* Preserve all administered doses, including previous vaccination cycles. *@
-    <section aria-labelledby="history-heading">
-        <h2 id="history-heading"
-            class="h5 fw-semibold mb-3"
-            style="color: #2E4A62;">
-            Vaccination history
-        </h2>
+    @* Keep all administered doses visible, including previous vaccination cycles. *@
+    <section class="clinic-panel vaccination-panel"
+             aria-labelledby="history-heading">
+
+        <header class="vaccination-section-header">
+
+            <div>
+                <h2 id="history-heading" class="vaccination-section-title">
+                    Vaccination history
+                </h2>
+
+                <p class="vaccination-section-description">
+                    All vaccines administered at our clinic.
+                </p>
+            </div>
+
+            <span class="vaccination-total">
+                @Model.History.Records.Count
+            </span>
+
+        </header>
 
         @if (Model.History.Records.Count == 0)
         {
-            <p class="text-secondary">
-                No vaccinations have been recorded for this pet yet.
-            </p>
+            <div class="vaccination-empty">
+
+                <p class="mb-0">
+                    No vaccinations have been recorded for this pet yet.
+                </p>
+
+            </div>
         }
         else
         {
             <div class="table-responsive">
-                <table class="table table-hover align-middle"
+
+                <table class="table table-hover align-middle vaccination-table mb-0"
                        aria-labelledby="history-heading">
+
                     <thead>
                         <tr>
                             <th scope="col">Vaccine</th>
@@ -121,10 +193,12 @@
                     </thead>
 
                     <tbody>
+
                         @foreach (var record in Model.History.Records)
                         {
                             <tr>
-                                <th scope="row" class="fw-semibold">
+
+                                <th scope="row" class="vaccination-name">
                                     @record.VaccineName
                                 </th>
 
@@ -133,6 +207,7 @@
                                 </td>
 
                                 <td class="text-nowrap">
+
                                     @if (record.NextDoseDate.HasValue)
                                     {
                                         @record.NextDoseDate.Value.ToString("dd/MM/yyyy")
@@ -143,22 +218,31 @@
                                             Not specified
                                         </span>
                                     }
+
                                 </td>
 
                                 <td class="text-end">
-                                    @* Open the appointment during which the dose was administered. *@
+
+                                    @* Each vaccination record belongs to a completed appointment. *@
                                     <a asp-controller="Appointments"
                                        asp-action="Details"
                                        asp-route-id="@record.AppointmentId"
-                                       class="btn btn-outline-secondary btn-sm">
+                                       class="btn btn-outline-secondary btn-sm text-nowrap">
                                         View appointment
                                     </a>
+
                                 </td>
+
                             </tr>
                         }
+
                     </tbody>
+
                 </table>
+
             </div>
         }
+
     </section>
+
 </article>

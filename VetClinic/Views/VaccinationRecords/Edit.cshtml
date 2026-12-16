@@ -2,87 +2,160 @@
 
 @{
     ViewData["Title"] = "Correct vaccination record";
+
+    var recordId = ViewContext.RouteData.Values["id"];
 }
 
-<section class="py-3" style="max-width: 36rem;">
-    <header class="border-bottom pb-3 mb-4">
-        <h1 class="h3 fw-semibold mb-1" style="color: #2E4A62;">
-            Correct vaccination record
-        </h1>
+<section class="booking-page" aria-labelledby="vaccination-edit-heading">
 
-        <p class="text-secondary mb-0">
-            @Model.PetName
-        </p>
+    <a asp-controller="Appointments"
+       asp-action="Details"
+       asp-route-id="@Model.AppointmentId"
+       class="pet-back-link">
+        &larr; Back to appointment details
+    </a>
+
+    <header class="booking-header">
+
+        <div class="booking-icon" aria-hidden="true">
+
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="28"
+                 height="28"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1
+                1-4 12.5-12.5z" />
+                <path d="m15 5 3 3" />
+            </svg>
+
+        </div>
+
+        <div>
+            <h1 id="vaccination-edit-heading" class="booking-title">
+                Correct vaccination record
+            </h1>
+
+            <p class="booking-description">
+                Update the vaccination information for
+                <strong>@Model.PetName</strong>.
+            </p>
+        </div>
+
     </header>
 
-    @* The administration date belongs to the original clinical record. *@
-    <dl class="row mb-4">
-        <dt class="col-sm-5">Administered on</dt>
-        <dd class="col-sm-7">
-            @Model.AdministeredOn.ToString("dd/MM/yyyy")
-        </dd>
-    </dl>
+    <div class="clinic-panel booking-panel">
 
-    <form asp-action="Edit"
-          asp-route-id="@ViewContext.RouteData.Values["id"]"
-          method="post">
+        @* The pet and administration date belong to the original clinical record. *@
+        <div class="booking-notice mb-4">
 
-        <div asp-validation-summary="ModelOnly"
-             class="text-danger mb-3"
-             role="alert">
+            <div>
+                <h2 class="h6 fw-semibold mb-2">
+                    Original vaccination information
+                </h2>
+
+                <p class="mb-1">
+                    Pet: <strong>@Model.PetName</strong>
+                </p>
+
+                <p class="mb-0">
+                    Administered on:
+                    <strong>
+                        @Model.AdministeredOn.ToString("dd/MM/yyyy")
+                    </strong>
+                </p>
+            </div>
+
         </div>
 
-        <div class="mb-3">
-            <label asp-for="VaccineId"
-                   class="form-label fw-semibold">
-            </label>
+        <form asp-action="Edit"
+              asp-route-id="@recordId"
+              method="post">
 
-            <select asp-for="VaccineId"
-                    asp-items="Model.VaccineOptions"
-                    class="form-select"
-                    aria-describedby="vaccine-error">
-                <option value="">Select a vaccine</option>
-            </select>
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"
+                 role="alert">
+            </div>
 
-            <span asp-validation-for="VaccineId"
-                  id="vaccine-error"
-                  class="text-danger small">
-            </span>
-        </div>
+            <h2 class="pet-section-title">
+                Vaccination information
+            </h2>
 
-        <div class="mb-4">
-            <label asp-for="NextDoseDate"
-                   class="form-label fw-semibold">
-            </label>
+            <div class="row g-4">
 
-            @* The next dose must be scheduled after the administration date. *@
-            <input asp-for="NextDoseDate"
-                   type="date"
-                   min="@Model.AdministeredOn.AddDays(1).ToString("yyyy-MM-dd")"
-                   class="form-control"
-                   aria-describedby="next-dose-error" />
+                <div class="col-12 col-md-6">
 
-            <span asp-validation-for="NextDoseDate"
-                  id="next-dose-error"
-                  class="text-danger small">
-            </span>
-        </div>
+                    <label asp-for="VaccineId"
+                           class="form-label">
+                    </label>
 
-        <div class="d-flex flex-wrap gap-2">
-            <button type="submit"
-                    class="btn text-white px-3"
-                    style="background-color: #2E4A62;">
-                Save changes
-            </button>
+                    <select asp-for="VaccineId"
+                            asp-items="Model.VaccineOptions"
+                            class="form-select"
+                            aria-describedby="vaccine-error">
 
-            <a asp-controller="Appointments"
-               asp-action="Details"
-               asp-route-id="@Model.AppointmentId"
-               class="btn btn-outline-secondary">
-                Cancel
-            </a>
-        </div>
-    </form>
+                        <option value="">Select a vaccine</option>
+
+                    </select>
+
+                    <span asp-validation-for="VaccineId"
+                          id="vaccine-error"
+                          class="text-danger small">
+                    </span>
+
+                </div>
+
+                <div class="col-12 col-md-6">
+
+                    <label asp-for="NextDoseDate"
+                           class="form-label">
+                    </label>
+
+                    @* The recommended dose must follow the administration date. *@
+                    <input asp-for="NextDoseDate"
+                           type="date"
+                           min="@Model.AdministeredOn.AddDays(1).ToString("yyyy-MM-dd")"
+                           class="form-control"
+                           aria-describedby="next-dose-help next-dose-error" />
+
+                    <div id="next-dose-help" class="form-text">
+                        Leave empty if no further dose is recommended.
+                    </div>
+
+                    <span asp-validation-for="NextDoseDate"
+                          id="next-dose-error"
+                          class="text-danger small">
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="booking-actions mt-4">
+
+                <a asp-controller="Appointments"
+                   asp-action="Details"
+                   asp-route-id="@Model.AppointmentId"
+                   class="btn btn-outline-secondary px-4">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="btn btn-clinic-primary px-4">
+                    Save changes
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
 </section>
 
 @section Scripts {

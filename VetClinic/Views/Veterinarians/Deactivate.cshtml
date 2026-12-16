@@ -4,39 +4,131 @@
     ViewData["Title"] = "Deactivate veterinarian";
 }
 
-<section class="py-3" style="max-width: 40rem;">
-    <h1 class="h3 fw-semibold mb-3" style="color: #2E4A62;">
-        Deactivate veterinarian
-    </h1>
+<section class="pet-delete-page" aria-labelledby="deactivate-heading">
 
-    <p>
-        Do you want to deactivate the profile of
-        <strong>@Model.Name</strong>?
-    </p>
+    <a asp-action="List" class="pet-back-link">
+        &larr; Back to veterinarians
+    </a>
 
-    <dl class="row mb-3">
-        <dt class="col-sm-4">License number</dt>
-        <dd class="col-sm-8 text-break">@Model.LicenseNumber</dd>
-    </dl>
+    <div class="clinic-panel pet-delete-panel">
 
-    <p class="text-secondary">
-        Appointment history will be preserved. Any pending or approved
-        appointments must be reassigned or cancelled before deactivation.
-    </p>
+        <header class="pet-delete-header">
 
-    <form asp-action="Deactivate" asp-route-id="@Model.Id" method="post">
-        <div asp-validation-summary="ModelOnly"
-             class="text-danger"
-             role="alert"></div>
+            <div class="pet-delete-icon vet-deactivate-icon"
+                 aria-hidden="true">
 
-        <div class="d-flex flex-wrap gap-2 mt-4">
-            <button type="submit" class="btn btn-danger">
-                Deactivate veterinarian
-            </button>
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="34"
+                     height="34"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2" />
+                    <path d="M17 8l5 5" />
+                    <path d="M22 8l-5 5" />
+                </svg>
 
-            <a asp-action="List" class="btn btn-outline-secondary">
-                Cancel
-            </a>
+            </div>
+
+            <h1 id="deactivate-heading" class="pet-delete-title">
+                Deactivate veterinarian?
+            </h1>
+
+            <p class="pet-delete-description">
+                Please review the veterinarian's information before continuing.
+            </p>
+
+        </header>
+
+        @* Identify the veterinarian whose profile will be deactivated. *@
+        <dl class="pet-card-information">
+
+            <div class="pet-information-row">
+                <dt>Full name</dt>
+                <dd>@Model.Name</dd>
+            </div>
+
+            <div class="pet-information-row">
+                <dt>License number</dt>
+                <dd>@Model.LicenseNumber</dd>
+            </div>
+
+            <div class="pet-information-row">
+                <dt>Current status</dt>
+
+                <dd>
+                    <span class="management-status
+                        @(Model.IsActive
+    ? "management-active"
+    : "management-inactive")">
+
+                        @(Model.IsActive ? "Active" : "Inactive")
+
+                    </span>
+                </dd>
+            </div>
+
+        </dl>
+
+        @* Deactivation preserves existing clinical and appointment history. *@
+        <div class="alert alert-warning pet-delete-warning">
+
+            <h2 class="h6 fw-bold mb-3">
+                Before deactivating this profile
+            </h2>
+
+            <ul class="mb-0 ps-3">
+                <li>
+                    The veterinarian will no longer be available
+                    for new appointments.
+                </li>
+
+                <li>
+                    Appointment history will be preserved.
+                </li>
+
+                <li>
+                    Any pending or approved appointments must be
+                    reassigned or cancelled before deactivation.
+                </li>
+
+                <li>
+                    The profile can be reactivated later.
+                </li>
+            </ul>
+
         </div>
-    </form>
+
+        <form asp-action="Deactivate"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            @* Display business rule errors that prevent deactivation. *@
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mt-3"
+                 role="alert">
+            </div>
+
+            <div class="booking-actions mt-4">
+
+                <a asp-action="List"
+                   class="btn btn-outline-secondary px-4">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="btn btn-danger px-4">
+                    Deactivate veterinarian
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
 </section>

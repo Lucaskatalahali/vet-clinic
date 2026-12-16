@@ -4,90 +4,153 @@
     ViewData["Title"] = "Veterinarians";
 }
 
-<section class="py-3" aria-labelledby="veterinarians-heading">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <h1 id="veterinarians-heading" class="h3 fw-semibold mb-0" style="color: #2E4A62;">
-            Veterinarians
-        </h1>
+<section class="management-page" aria-labelledby="veterinarians-heading">
+
+    <header class="management-header">
+
+        <div>
+            <h1 id="veterinarians-heading" class="management-title">
+                Veterinarians
+            </h1>
+
+            <p class="management-description">
+                Manage veterinarian profiles, specialties and availability.
+            </p>
+        </div>
 
         <a asp-action="Create"
-           class="btn text-white"
-           style="background-color: #2E4A62;">
-            Register veterinarian
+           class="btn btn-clinic-primary px-4">
+            + Register veterinarian
         </a>
-    </div>
+
+    </header>
 
     @if (Model.Count == 0)
     {
-        <p class="text-secondary">No veterinarians have been registered yet.</p>
+        <div class="clinic-panel management-empty">
+
+            <h2 class="h5 fw-semibold">
+                No veterinarians registered
+            </h2>
+
+            <p class="text-secondary mb-0">
+                Register your first veterinarian to start managing
+                clinical services and availability.
+            </p>
+
+        </div>
     }
     else
     {
-        <div class="table-responsive">
-            <table class="table table-hover align-middle"
-                   aria-labelledby="veterinarians-heading">
-                <thead>
-                    <tr>
-                        <th scope="col">Full name</th>
-                        <th scope="col">License number</th>
-                        <th scope="col">Status</th>
-                        <th scope="col" class="text-end">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var veterinarian in Model)
-                    {
-                        <tr>
-                            <th scope="row" class="fw-semibold">@veterinarian.Name</th>
-                            <td>@veterinarian.LicenseNumber</td>
-                            <td>
-                                <span class="badge rounded-pill @(veterinarian.IsActive ? "bg-success" : "bg-secondary")">
-                                    @(veterinarian.IsActive ? "Active" : "Inactive")
-                                </span>
-                            </td>
-                            <td>
-                                <div class="d-flex flex-wrap justify-content-end gap-2">
-                                    <a asp-action="Details"
-                                       asp-route-id="@veterinarian.Id"
-                                       class="btn btn-outline-secondary btn-sm"
-                                       aria-label="View details for @veterinarian.Name">
-                                        Details
-                                    </a>
+        <div class="clinic-panel management-table-panel">
 
-                                    <a asp-action="Edit"
-                                       asp-route-id="@veterinarian.Id"
-                                       class="btn btn-outline-primary btn-sm"
-                                       aria-label="Edit @veterinarian.Name">
-                                        Edit
-                                    </a>
-                                    @if (veterinarian.IsActive)
-                                    {
-                                        <a asp-action="Deactivate"
-                                           asp-route-id="@veterinarian.Id"
-                                           class="btn btn-outline-danger btn-sm"
-                                           aria-label="Deactivate @veterinarian.Name">
-                                            Deactivate
-                                        </a>
-                                    }
-                                    else
-                                    {
-                                        <form asp-action="Reactivate"
-                                              asp-route-id="@veterinarian.Id"
-                                              method="post"
-                                              class="m-0">
-                                            <button type="submit"
-                                                    class="btn btn-outline-success btn-sm"
-                                                    aria-label="Reactivate @veterinarian.Name">
-                                                Reactivate
-                                            </button>
-                                        </form>
-                                    }
-                                </div>
-                            </td>
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle management-table mb-0"
+                       aria-labelledby="veterinarians-heading">
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Full name</th>
+                            <th scope="col">License number</th>
+                            <th scope="col">Status</th>
+                            <th scope="col" class="text-end">Actions</th>
                         </tr>
-                    }
-                </tbody>
-            </table>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var veterinarian in Model)
+                        {
+                            <tr>
+
+                                <th scope="row" class="management-item-name">
+                                    @veterinarian.Name
+                                </th>
+
+                                <td>
+                                    @veterinarian.LicenseNumber
+                                </td>
+
+                                <td>
+                                    <span class="management-status
+                                        @(veterinarian.IsActive
+    ? "management-active"
+    : "management-inactive")">
+
+                                        @(veterinarian.IsActive
+                                            ? "Active"
+                                            : "Inactive")
+
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="management-actions">
+
+                                        <a asp-action="Details"
+                                           asp-route-id="@veterinarian.Id"
+                                           class="btn btn-outline-secondary btn-sm"
+                                           aria-label="View details for @veterinarian.Name">
+                                            Details
+                                        </a>
+
+                                        <a asp-action="Edit"
+                                           asp-route-id="@veterinarian.Id"
+                                           class="btn btn-management-edit btn-sm"
+                                           aria-label="Edit @veterinarian.Name">
+                                            Edit
+                                        </a>
+
+                                        @* Deactivation requires a separate confirmation page. *@
+                                        @if (veterinarian.IsActive)
+                                        {
+                                            <a asp-action="Deactivate"
+                                               asp-route-id="@veterinarian.Id"
+                                               class="btn btn-outline-danger btn-sm"
+                                               aria-label="Deactivate @veterinarian.Name">
+                                                Deactivate
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            @* Reactivation changes the account status through POST. *@
+                                            <form asp-action="Reactivate"
+                                                  asp-route-id="@veterinarian.Id"
+                                                  method="post"
+                                                  class="m-0">
+
+                                                <button type="submit"
+                                                        class="btn btn-outline-success btn-sm"
+                                                        aria-label="Reactivate @veterinarian.Name">
+                                                    Reactivate
+                                                </button>
+
+                                            </form>
+                                        }
+
+                                    </div>
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <footer class="management-table-footer">
+
+                <span>
+                    Total veterinarians:
+                    <strong>@Model.Count</strong>
+                </span>
+
+            </footer>
+
         </div>
     }
+
 </section>
