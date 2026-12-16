@@ -2,78 +2,209 @@
 
 @{
     ViewData["Title"] = "Register a pet";
-    var today = DateTime.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    var today = DateTime.Today.ToString(
+        "yyyy-MM-dd",
+        System.Globalization.CultureInfo.InvariantCulture);
 }
 
-<section class="mx-auto py-3" style="max-width: 40rem;" aria-labelledby="pet-create-title">
-    <h1 id="pet-create-title" class="h2 mb-4" style="color: var(--clinic-primary);">
-        Register a pet
-    </h1>
+<section class="booking-page" aria-labelledby="pet-create-title">
 
-    <form asp-controller="Pets" asp-action="Create" method="post">
-        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <a asp-action="Index" class="pet-back-link">
+        &larr; Back to my pets
+    </a>
 
-        <div class="row g-3">
-            <div class="col-12 col-md-6">
-                <label asp-for="Name" class="form-label"></label>
-                <input asp-for="Name" class="form-control" maxlength="100" />
-                <span asp-validation-for="Name" class="text-danger small"></span>
-            </div>
+    <header class="booking-header">
 
-            <div class="col-12 col-md-6">
-                <label asp-for="SpeciesId" class="form-label"></label>
-                <select asp-for="SpeciesId"
-                        asp-items="Model.SpeciesOptions"
-                        class="form-select">
-                    <option value="">Select a species</option>
-                </select>
-                <span asp-validation-for="SpeciesId" class="text-danger small"></span>
-
-                @if (Model.SpeciesOptions.Count == 0)
-                {
-                    <p class="form-text mb-0">
-                        No species are available yet. Please contact the clinic.
-                    </p>
-                }
-            </div>
-
-            <div class="col-12">
-                <label asp-for="Breed" class="form-label">
-                    Breed <span class="text-muted">(optional)</span>
-                </label>
-                <input asp-for="Breed" class="form-control" maxlength="100" />
-                <span asp-validation-for="Breed" class="text-danger small"></span>
-            </div>
-
-            <div class="col-12 col-md-6">
-                <label asp-for="BirthDate" class="form-label"></label>
-                <input asp-for="BirthDate"
-                       type="date"
-                       max="@today"
-                       class="form-control" />
-                <span asp-validation-for="BirthDate" class="text-danger small"></span>
-            </div>
-
-            <div class="col-12 col-md-6">
-                <label asp-for="WeightKg" class="form-label"></label>
-                <input asp-for="WeightKg"
-                       type="number"
-                       step="any"
-                       class="form-control" />
-                <span asp-validation-for="WeightKg" class="text-danger small"></span>
-            </div>
+        <div class="booking-icon" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="28"
+                 height="28"
+                 viewBox="0 0 24 24"
+                 fill="currentColor">
+                <ellipse cx="5" cy="9" rx="2.2" ry="2.8" />
+                <ellipse cx="10" cy="5" rx="2.2" ry="2.8" />
+                <ellipse cx="16" cy="5.5" rx="2.2" ry="2.8" />
+                <ellipse cx="20" cy="10" rx="2.2" ry="2.8" />
+                <path d="M12 10C9 10 5 15 5 18
+                C5 21 8 22 12 20
+                C16 22 19 21 19 18
+                C19 15 15 10 12 10Z" />
+            </svg>
         </div>
 
-        <button type="submit"
-                class="btn btn-primary mt-4 px-4"
-                disabled="@(Model.SpeciesOptions.Count == 0)"
-                style="--bs-btn-bg: var(--clinic-primary);
-            --bs-btn-border-color: var(--clinic-primary);
-            --bs-btn-hover-bg: #233b50;
-            --bs-btn-hover-border-color: #233b50;">
-            Save pet
-        </button>
-    </form>
+        <div>
+            <h1 id="pet-create-title" class="booking-title">
+                Register a pet
+            </h1>
+
+            <p class="booking-description">
+                Add your pet’s information to your account.
+            </p>
+        </div>
+
+    </header>
+
+    <div class="clinic-panel booking-panel">
+
+        <form asp-controller="Pets"
+              asp-action="Create"
+              method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"
+                 role="alert">
+            </div>
+
+            <h2 class="pet-section-title">
+                Basic information
+            </h2>
+
+            <div class="row g-4">
+
+                <div class="col-12 col-md-6">
+
+                    <label asp-for="Name" class="form-label"></label>
+
+                    <input asp-for="Name"
+                           class="form-control"
+                           maxlength="100"
+                           placeholder="Enter your pet's name" />
+
+                    <span asp-validation-for="Name"
+                          class="text-danger small">
+                    </span>
+
+                </div>
+
+                <div class="col-12 col-md-6">
+
+                    <label asp-for="SpeciesId"
+                           class="form-label">
+                    </label>
+
+                    <select asp-for="SpeciesId"
+                            asp-items="Model.SpeciesOptions"
+                            class="form-select">
+
+                        <option value="">Select a species</option>
+
+                    </select>
+
+                    <span asp-validation-for="SpeciesId"
+                          class="text-danger small">
+                    </span>
+
+                    @* Registration requires at least one available species. *@
+                    @if (Model.SpeciesOptions.Count == 0)
+                    {
+                        <p class="form-text mb-0">
+                            No species are available yet.
+                            Please contact the clinic.
+                        </p>
+                    }
+
+                </div>
+
+                <div class="col-12">
+
+                    <label asp-for="Breed" class="form-label">
+                        Breed
+                        <span class="text-secondary fw-normal">
+                            (optional)
+                        </span>
+                    </label>
+
+                    <input asp-for="Breed"
+                           class="form-control"
+                           maxlength="100"
+                           placeholder="Enter the breed, if known" />
+
+                    <span asp-validation-for="Breed"
+                          class="text-danger small">
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="border-top mt-4 pt-4">
+
+                <h2 class="pet-section-title">
+                    Physical information
+                </h2>
+
+                <div class="row g-4">
+
+                    <div class="col-12 col-md-6">
+
+                        <label asp-for="BirthDate"
+                               class="form-label">
+                        </label>
+
+                        @* Prevent future dates from being selected in the browser. *@
+                        <input asp-for="BirthDate"
+                               type="date"
+                               max="@today"
+                               class="form-control" />
+
+                        <span asp-validation-for="BirthDate"
+                              class="text-danger small">
+                        </span>
+
+                    </div>
+
+                    <div class="col-12 col-md-6">
+
+                        <label asp-for="WeightKg"
+                               class="form-label">
+                            Weight
+                        </label>
+
+                        <div class="input-group">
+
+                            <input asp-for="WeightKg"
+                                   type="number"
+                                   step="any"
+                                   class="form-control"
+                                   placeholder="0.00"
+                                   aria-describedby="weight-unit" />
+
+                            <span class="input-group-text" id="weight-unit">
+                                kg
+                            </span>
+
+                        </div>
+
+                        <span asp-validation-for="WeightKg"
+                              class="text-danger small">
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="booking-actions mt-4">
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary px-4">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="btn btn-clinic-primary px-4"
+                        disabled="@(Model.SpeciesOptions.Count == 0)">
+                    Save pet
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
 </section>
 
 @section Scripts {

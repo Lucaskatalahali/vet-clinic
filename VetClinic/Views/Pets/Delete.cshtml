@@ -4,37 +4,131 @@
     ViewData["Title"] = "Remove pet";
 }
 
-<div class="py-3" style="max-width: 38rem;">
-    <h1 class="h3 mb-3" style="color: #2E4A62;">
-        Remove @Model.Name?
-    </h1>
+<section class="pet-delete-page" aria-labelledby="delete-heading">
 
-    @if (Model.HasHistory)
-    {
-        <p>
-            The clinic will archive this pet’s record and keep the clinical history.
-            The record will be removed from your account.
-            Any pending or approved appointments will be cancelled.
-        </p>
-    }
-    else
-    {
-        <p>
-            This pet has no recorded vaccinations or completed appointments.
-            Removing this pet will permanently delete the record and any
-            associated appointments.
-        </p>
-    }
+    <a asp-action="Details"
+       asp-route-id="@Model.Id"
+       class="pet-back-link">
+        &larr; Back to pet details
+    </a>
 
-    <form asp-action="Delete" asp-route-id="@Model.Id" method="post"
-          class="d-flex flex-wrap gap-2 mt-4">
-        <a asp-action="Details" asp-route-id="@Model.Id"
-           class="btn btn-outline-secondary">
-            Keep @Model.Name
-        </a>
+    <div class="clinic-panel pet-delete-panel">
 
-        <button type="submit" class="btn btn-danger">
-            Confirm removal
-        </button>
-    </form>
-</div>
+        <header class="pet-delete-header">
+
+            <div class="pet-delete-icon" aria-hidden="true">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="32"
+                     height="32"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="M3 6h18" />
+                    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                    <path d="M5 6l1 14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-14" />
+                    <path d="M10 10v7" />
+                    <path d="M14 10v7" />
+                </svg>
+
+            </div>
+
+            <h1 id="delete-heading" class="pet-delete-title">
+                Remove @Model.Name?
+            </h1>
+
+            <p class="pet-delete-description">
+                Please review the following information before continuing.
+            </p>
+
+        </header>
+
+        @* Pets with clinical history must be archived to preserve their records. *@
+        @if (Model.HasHistory)
+        {
+            <div class="alert alert-warning pet-delete-warning">
+
+                <h2 class="h6 fw-bold mb-3">
+                    Clinical history will be preserved
+                </h2>
+
+                <ul class="mb-0 ps-3">
+                    <li>
+                        The clinic will archive this pet’s record.
+                    </li>
+
+                    <li>
+                        Vaccination records and completed appointments
+                        will be preserved.
+                    </li>
+
+                    <li>
+                        All pending and approved appointments will be cancelled.
+                    </li>
+
+                    <li>
+                        This pet will be removed from your account.
+                    </li>
+                </ul>
+
+            </div>
+        }
+        else
+        {
+            @* Permanent deletion is allowed when no clinical history exists. *@
+            <div class="alert alert-danger pet-delete-warning">
+
+                <h2 class="h6 fw-bold mb-3">
+                    Permanent removal
+                </h2>
+
+                <p>
+                    This pet has no recorded vaccinations or completed
+                    appointments.
+                </p>
+
+                <ul class="mb-0 ps-3">
+                    <li>
+                        The pet’s record will be permanently deleted.
+                    </li>
+
+                    <li>
+                        All associated appointments will also be deleted.
+                    </li>
+
+                    <li>
+                        This action cannot be undone.
+                    </li>
+                </ul>
+
+            </div>
+        }
+
+        @* Removal requires an explicit POST confirmation from the owner. *@
+        <form asp-action="Delete"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            <div class="booking-actions mt-4">
+
+                <a asp-action="Details"
+                   asp-route-id="@Model.Id"
+                   class="btn btn-outline-secondary px-4">
+                    Keep @Model.Name
+                </a>
+
+                <button type="submit"
+                        class="btn btn-danger px-4">
+                    Confirm removal
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>

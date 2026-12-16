@@ -2,57 +2,206 @@
 
 @{
     ViewData["Title"] = "Edit pet";
+
     var petId = ViewContext.RouteData.Values["id"];
-    var today = DateTime.Today.ToString("yyyy-MM-dd");
+
+    var today = DateTime.Today.ToString(
+        "yyyy-MM-dd",
+        System.Globalization.CultureInfo.InvariantCulture);
 }
 
-<div class="py-3" style="max-width: 38rem;">
-    <h1 class="h3 mb-1" style="color: #2E4A62;">Edit pet</h1>
-    <p class="text-body-secondary mb-3">
-        Species: <strong>@Model.SpeciesName</strong>
-    </p>
+<section class="booking-page" aria-labelledby="pet-edit-title">
 
-    <form asp-action="Edit" asp-route-id="@petId" method="post">
-        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <a asp-action="Details"
+       asp-route-id="@petId"
+       class="pet-back-link">
+        &larr; Back to pet details
+    </a>
 
-        <div class="row g-3">
-            <div class="col-sm-6">
-                <label asp-for="Name" class="form-label"></label>
-                <input asp-for="Name" class="form-control" maxlength="100" />
-                <span asp-validation-for="Name" class="text-danger small"></span>
-            </div>
+    <header class="booking-header">
 
-            <div class="col-sm-6">
-                <label asp-for="Breed" class="form-label">Breed (optional)</label>
-                <input asp-for="Breed" class="form-control" maxlength="100" />
-                <span asp-validation-for="Breed" class="text-danger small"></span>
-            </div>
+        <div class="booking-icon" aria-hidden="true">
 
-            <div class="col-sm-6">
-                <label asp-for="BirthDate" class="form-label"></label>
-                <input asp-for="BirthDate" type="date" max="@today" class="form-control" />
-                <span asp-validation-for="BirthDate" class="text-danger small"></span>
-            </div>
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="28"
+                 height="28"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1
+                1-4 12.5-12.5z" />
+                <path d="m15 5 3 3" />
+            </svg>
 
-            <div class="col-sm-6">
-                <label asp-for="WeightKg" class="form-label"></label>
-                <input asp-for="WeightKg" type="number" step="any" class="form-control" />
-                <span asp-validation-for="WeightKg" class="text-danger small"></span>
-            </div>
         </div>
 
-        <div class="d-flex gap-2 mt-4">
-            <button type="submit" class="btn"
-                    style="background-color: #2E4A62; color: white;">
-                Save changes
-            </button>
+        <div>
+            <h1 id="pet-edit-title" class="booking-title">
+                Edit pet
+            </h1>
 
-            <a asp-action="Details" asp-route-id="@petId" class="btn btn-outline-secondary">
-                Cancel
-            </a>
+            <p class="booking-description">
+                Keep your pet’s information up to date.
+            </p>
         </div>
-    </form>
-</div>
+
+    </header>
+
+    <div class="clinic-panel booking-panel">
+
+        <form asp-action="Edit"
+              asp-route-id="@petId"
+              method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"
+                 role="alert">
+            </div>
+
+            <h2 class="pet-section-title">
+                Basic information
+            </h2>
+
+            <div class="row g-4">
+
+                <div class="col-12 col-md-6">
+
+                    <label asp-for="Name" class="form-label"></label>
+
+                    <input asp-for="Name"
+                           class="form-control"
+                           maxlength="100"
+                           placeholder="Enter your pet's name" />
+
+                    <span asp-validation-for="Name"
+                          class="text-danger small">
+                    </span>
+
+                </div>
+
+                <div class="col-12 col-md-6">
+
+                    @* Species is fixed after registration and is not submitted. *@
+                    <label for="pet-species" class="form-label">
+                        Species
+                    </label>
+
+                    <input id="pet-species"
+                           type="text"
+                           value="@Model.SpeciesName"
+                           class="form-control bg-light"
+                           disabled />
+
+                    <div class="form-text">
+                        Species cannot be changed.
+                    </div>
+
+                </div>
+
+                <div class="col-12">
+
+                    <label asp-for="Breed" class="form-label">
+                        Breed
+                        <span class="text-secondary fw-normal">
+                            (optional)
+                        </span>
+                    </label>
+
+                    <input asp-for="Breed"
+                           class="form-control"
+                           maxlength="100"
+                           placeholder="Enter the breed, if known" />
+
+                    <span asp-validation-for="Breed"
+                          class="text-danger small">
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="border-top mt-4 pt-4">
+
+                <h2 class="pet-section-title">
+                    Physical information
+                </h2>
+
+                <div class="row g-4">
+
+                    <div class="col-12 col-md-6">
+
+                        <label asp-for="BirthDate"
+                               class="form-label">
+                        </label>
+
+                        @* Keep the same date restriction used during registration. *@
+                        <input asp-for="BirthDate"
+                               type="date"
+                               max="@today"
+                               class="form-control" />
+
+                        <span asp-validation-for="BirthDate"
+                              class="text-danger small">
+                        </span>
+
+                    </div>
+
+                    <div class="col-12 col-md-6">
+
+                        <label asp-for="WeightKg"
+                               class="form-label">
+                            Weight
+                        </label>
+
+                        <div class="input-group">
+
+                            <input asp-for="WeightKg"
+                                   type="number"
+                                   step="any"
+                                   class="form-control"
+                                   placeholder="0.00"
+                                   aria-describedby="weight-unit" />
+
+                            <span class="input-group-text" id="weight-unit">
+                                kg
+                            </span>
+
+                        </div>
+
+                        <span asp-validation-for="WeightKg"
+                              class="text-danger small">
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="booking-actions mt-4">
+
+                <a asp-action="Details"
+                   asp-route-id="@petId"
+                   class="btn btn-outline-secondary px-4">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="btn btn-clinic-primary px-4">
+                    Save changes
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

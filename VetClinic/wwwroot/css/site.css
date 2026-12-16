@@ -1646,3 +1646,445 @@ textarea.form-control {
         width: 100%;
     }
 }
+
+/* Pet management */
+
+.pets-page {
+    padding-block: 12px;
+}
+
+.pets-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.pets-title {
+    color: var(--clinic-primary);
+    font-size: 1.85rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.pets-description {
+    color: var(--clinic-muted);
+    margin-bottom: 0;
+}
+
+/* Individual pet cards */
+
+.clinic-panel.pet-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 24px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pet-card-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.pet-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: #E5F6F3;
+    color: var(--clinic-secondary-dark);
+}
+
+.pet-card-name {
+    color: var(--clinic-primary);
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 0;
+    overflow-wrap: anywhere;
+}
+
+.pet-card-information {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.pet-information-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+    .pet-information-row dt {
+        color: var(--clinic-muted);
+        font-size: 0.92rem;
+        font-weight: 500;
+    }
+
+    .pet-information-row dd {
+        color: var(--clinic-text);
+        font-size: 0.95rem;
+        font-weight: 600;
+        text-align: right;
+        overflow-wrap: anywhere;
+        margin-bottom: 0;
+    }
+
+/* Keep the details link aligned across cards of different heights. */
+
+.pet-card-footer {
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 1px solid var(--clinic-border);
+}
+
+.pet-details-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--clinic-secondary-dark);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+    .pet-details-link:hover {
+        color: var(--clinic-primary);
+    }
+
+    .pet-details-link svg {
+        transition: transform 0.2s ease;
+    }
+
+    .pet-details-link:hover svg {
+        transform: translateX(4px);
+    }
+
+/* Empty pet list */
+
+.clinic-panel.pets-empty {
+    padding: 64px 24px;
+    text-align: center;
+}
+
+.pets-empty h2 {
+    color: var(--clinic-primary);
+}
+
+.pets-empty p {
+    max-width: 420px;
+    margin-inline: auto;
+}
+
+/* Apply hover effects only on devices that support them. */
+
+@media (hover: hover) {
+    .clinic-panel.pet-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(46, 74, 98, 0.12);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .pets-header {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+        .pets-header .btn {
+            width: 100%;
+        }
+
+    .pets-title {
+        font-size: 1.6rem;
+    }
+
+    .clinic-panel.pet-card {
+        padding: 20px;
+    }
+}
+
+/* Pet profile */
+
+.pet-details-page {
+    max-width: 860px;
+    margin-inline: auto;
+    padding-block: 12px;
+}
+
+.pet-back-link {
+    display: inline-block;
+    margin-bottom: 24px;
+    color: var(--clinic-muted);
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+    .pet-back-link:hover {
+        color: var(--clinic-secondary-dark);
+    }
+
+.clinic-panel.pet-profile-panel {
+    padding: 30px;
+    margin-bottom: 24px;
+}
+
+.pet-profile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding-bottom: 26px;
+    border-bottom: 1px solid var(--clinic-border);
+}
+
+.pet-profile-identity {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-width: 0;
+}
+
+.pet-profile-avatar {
+    width: 78px;
+    height: 78px;
+}
+
+.pet-profile-name {
+    color: var(--clinic-primary);
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+    overflow-wrap: anywhere;
+}
+
+.pet-profile-species {
+    color: var(--clinic-muted);
+    font-size: 1rem;
+    margin-bottom: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Pet information */
+
+.pet-profile-information {
+    padding-top: 26px;
+}
+
+.pet-section-title {
+    color: var(--clinic-primary);
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 22px;
+}
+
+.pet-detail-label {
+    color: var(--clinic-muted);
+    font-size: 0.88rem;
+    font-weight: 500;
+    margin-bottom: 6px;
+}
+
+.pet-detail-value {
+    color: var(--clinic-text);
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Pet health records */
+
+.clinic-panel.pet-health-panel {
+    padding: 30px;
+    margin-bottom: 24px;
+}
+
+.pet-health-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 20px;
+    border: 1px solid #D7EBE7;
+    border-radius: var(--clinic-radius);
+    background-color: #F2FAF8;
+}
+
+.pet-health-description {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.pet-health-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background-color: #DDF2EE;
+    color: var(--clinic-secondary-dark);
+}
+
+.pet-health-title {
+    color: var(--clinic-primary);
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.pet-health-text {
+    color: var(--clinic-muted);
+    font-size: 0.9rem;
+    margin-bottom: 0;
+}
+
+/* Pet removal */
+
+.pet-removal-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 22px 26px;
+    border: 1px solid #F0DADA;
+    border-radius: var(--clinic-radius);
+    background-color: #FFFAFA;
+}
+
+.pet-removal-title {
+    color: #B02A37;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.pet-removal-description {
+    color: var(--clinic-muted);
+    font-size: 0.9rem;
+    margin-bottom: 0;
+}
+
+@media (max-width: 575.98px) {
+    .clinic-panel.pet-profile-panel,
+    .clinic-panel.pet-health-panel {
+        padding: 20px;
+    }
+
+    .pet-profile-header,
+    .pet-health-content,
+    .pet-removal-section {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pet-profile-avatar {
+        width: 64px;
+        height: 64px;
+    }
+
+    .pet-profile-name {
+        font-size: 1.5rem;
+    }
+
+    .pet-profile-identity {
+        gap: 15px;
+    }
+
+    .pet-health-content {
+        padding: 16px;
+    }
+
+    .pet-removal-section {
+        padding: 20px;
+    }
+}
+/* Pet removal confirmation */
+
+.pet-delete-page {
+    max-width: 640px;
+    margin-inline: auto;
+    padding-block: 12px;
+}
+
+.clinic-panel.pet-delete-panel {
+    padding: 36px;
+}
+
+.pet-delete-header {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.pet-delete-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    color: #B02A37;
+    background-color: #FCE8EA;
+}
+
+.pet-delete-title {
+    color: var(--clinic-primary);
+    font-size: 1.65rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+}
+
+.pet-delete-description {
+    color: var(--clinic-muted);
+    font-size: 0.95rem;
+    margin-bottom: 0;
+}
+
+.pet-delete-warning {
+    padding: 22px;
+    border-radius: var(--clinic-radius);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 0;
+}
+
+    .pet-delete-warning li + li {
+        margin-top: 8px;
+    }
+
+.pet-delete-panel .booking-actions .btn {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 575.98px) {
+    .clinic-panel.pet-delete-panel {
+        padding: 22px;
+    }
+
+    .pet-delete-title {
+        font-size: 1.4rem;
+    }
+
+    .pet-delete-warning {
+        padding: 18px;
+    }
+}
