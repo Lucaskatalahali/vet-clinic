@@ -5,7 +5,7 @@
 | Student number | B231210582 |
 | Full name | Lucas I. C. Katalahali |
 | Course group | 1A |
-| GitHub repository | [lucaskatalahali/vet-clinic-mcp](https://github.com/lucaskatalahali/vet-clinic-mcp) |
+| GitHub repository | [vet-clinic-mcp](https://github.com/Lucaskatalahali/vet-clinic) |
 | University | Sakarya University |
 | Faculty | Faculty of Computer and Information Sciences |
 | Department | Computer Engineering |
