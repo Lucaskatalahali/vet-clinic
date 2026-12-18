@@ -1,7 +1,17 @@
-﻿@model AppointmentCreateViewModel
+﻿@using System.Globalization
+@model AppointmentCreateViewModel
 
 @{
     ViewData["Title"] = "Book an appointment";
+
+    // Preserve the submitted date and time after a validation error.
+    var previousSlot = Model.ScheduledFor?.ToString(
+        "yyyy-MM-ddTHH:mm",
+        CultureInfo.InvariantCulture);
+
+    var previousDate = Model.ScheduledFor?.ToString(
+        "yyyy-MM-dd",
+        CultureInfo.InvariantCulture);
 }
 
 <section class="booking-page" aria-labelledby="booking-heading">
@@ -68,9 +78,7 @@
             <a asp-controller="Pets"
                asp-action="Create"
                class="btn btn-clinic-primary px-4">
-
                 Register a pet
-
             </a>
 
         </div>
@@ -93,7 +101,12 @@
     {
         <div class="clinic-panel booking-panel">
 
-            <form asp-action="Create" method="post">
+            <form asp-action="Create"
+                  method="post"
+                  id="booking-form"
+                  data-slots-url="@Url.Content("~/api/appointments/available-slots")"
+                  data-previous-vet="@Model.VeterinarianId"
+                  data-previous-slot="@previousSlot">
 
                 @* Display scheduling conflicts and other business rule errors. *@
                 <div asp-validation-summary="ModelOnly"
@@ -134,10 +147,11 @@
                         <select asp-for="ClinicServiceId"
                                 asp-items="Model.ClinicServiceOptions"
                                 class="form-select"
-                                aria-describedby="service-error"
-                                data-veterinarians-url="@Url.Action("VeterinariansForService", "Appointments")">
+                                aria-describedby="service-error">
 
-                            <option value="">Select a clinic service</option>
+                            <option value="">
+                                Select a clinic service
+                            </option>
 
                         </select>
 
@@ -148,37 +162,56 @@
 
                     </div>
 
+                    @* The selected date is used to request available slots
+                       from the REST API. *@
+                    <div class="col-12">
+
+                        <label for="visit-date" class="form-label">
+                            Appointment date
+                        </label>
+
+                        <input type="date"
+                               id="visit-date"
+                               name="visitDate"
+                               class="form-control"
+                               value="@previousDate"
+                               required
+                               aria-describedby="slot-status" />
+
+                        <div id="slot-status"
+                             class="form-text"
+                             role="status">
+                        </div>
+
+                        <button id="refresh-slots"
+                                type="button"
+                                class="btn btn-outline-secondary btn-sm mt-2"
+                                hidden>
+                            Refresh availability
+                        </button>
+
+                        <noscript>
+                            Enable JavaScript to see available times.
+                        </noscript>
+
+                    </div>
+
+                    @* Only veterinarians with available times are displayed. *@
                     <div class="col-12 col-md-6">
 
                         <label asp-for="VeterinarianId"
                                class="form-label">
                         </label>
 
-                        @* Veterinarians depend on the selected clinic service. *@
                         <select asp-for="VeterinarianId"
-                                asp-items="Model.VeterinarianOptions"
                                 class="form-select"
-                                disabled="@(Model.VeterinarianOptions.Count == 0)"
-                                aria-describedby="veterinarian-status veterinarian-error">
+                                disabled
+                                required
+                                aria-describedby="veterinarian-error">
 
                             <option value="">Select a veterinarian</option>
 
                         </select>
-
-                        <div id="veterinarian-status"
-                             class="form-text"
-                             role="status">
-
-                            @if (Model.ClinicServiceId is null)
-                            {
-                                <text>Select a clinic service first.</text>
-                            }
-                            else if (Model.VeterinarianOptions.Count == 0)
-                            {
-                                <text>No veterinarians offer this service.</text>
-                            }
-
-                        </div>
 
                         <span asp-validation-for="VeterinarianId"
                               id="veterinarian-error"
@@ -187,24 +220,24 @@
 
                     </div>
 
+                    @* Each option submits the complete local date and time
+                       expected by the existing MVC controller. *@
                     <div class="col-12 col-md-6">
 
                         <label asp-for="ScheduledFor"
                                class="form-label">
+                            Time (Istanbul)
                         </label>
 
-                        <input asp-for="ScheduledFor"
-                               type="datetime-local"
-                               asp-format="{0:yyyy-MM-ddTHH:mm}"
-                               class="form-control"
-                               aria-describedby="appointment-time-help time-error" />
+                        <select asp-for="ScheduledFor"
+                                class="form-select"
+                                disabled
+                                required
+                                aria-describedby="time-error">
 
-                        <div id="appointment-time-help"
-                             class="form-text">
+                            <option value="">Select a time</option>
 
-                            Use the clinic's local time (Istanbul).
-
-                        </div>
+                        </select>
 
                         <span asp-validation-for="ScheduledFor"
                               id="time-error"
@@ -221,11 +254,10 @@
 
                         <textarea asp-for="OwnerNote"
                                   class="form-control"
-                                  rows="3"
+                                  rows="4"
                                   maxlength="700"
-                                  placeholder="Describe your pet's symptoms or anything the veterinarian should know."
-                                  aria-describedby="note-help note-error">
-                        </textarea>
+                                  placeholder="Describe your pet's symptoms or the reason for the visit..."
+                                  aria-describedby="note-help note-error"></textarea>
 
                         <div id="note-help" class="form-text">
                             Maximum 700 characters.
@@ -271,16 +303,14 @@
 
                     <a asp-action="MyAppointments"
                        class="btn btn-outline-secondary px-4">
-
                         Cancel
-
                     </a>
 
                     <button type="submit"
-                            class="btn btn-clinic-action px-4">
-
+                            id="request-visit"
+                            class="btn btn-clinic-action px-4"
+                            disabled>
                         Request appointment
-
                     </button>
 
                 </div>
@@ -297,97 +327,275 @@
     <partial name="_ValidationScriptsPartial" />
 
     <script>
-        const serviceSelect = document.getElementById("ClinicServiceId");
-        const veterinarianSelect = document.getElementById("VeterinarianId");
-        const veterinarianStatus = document.getElementById("veterinarian-status");
+        (() => {
 
-        let latestRequest = 0;
+            // The form is absent when no pets or services are available.
+            const form = document.getElementById("booking-form");
 
-        // The form may be absent when no pets or services are available.
-        if (serviceSelect instanceof HTMLSelectElement &&
-            veterinarianSelect instanceof HTMLSelectElement &&
-            veterinarianStatus instanceof HTMLElement) {
+            if (!(form instanceof HTMLFormElement)) {
+                return;
+            }
 
-            serviceSelect.addEventListener("change", async () => {
+            const endpoint = form.dataset.slotsUrl;
 
-                const requestId = ++latestRequest;
-                const serviceId = serviceSelect.value;
+            const pet = document.getElementById("PetId");
 
-                // Clear the previous veterinarian selection.
-                veterinarianSelect.replaceChildren(
+            const service = document.getElementById("ClinicServiceId");
+
+            const day = document.getElementById("visit-date");
+
+            const vet = document.getElementById("VeterinarianId");
+
+            const time = document.getElementById("ScheduledFor");
+
+            const message = document.getElementById("slot-status");
+
+            const refresh = document.getElementById("refresh-slots");
+
+            const submit = document.getElementById("request-visit");
+
+            // Verify element types before accessing their specific properties.
+            if (!endpoint ||
+                !(pet instanceof HTMLSelectElement) ||
+                !(service instanceof HTMLSelectElement) ||
+                !(day instanceof HTMLInputElement) ||
+                !(vet instanceof HTMLSelectElement) ||
+                !(time instanceof HTMLSelectElement) ||
+                !(message instanceof HTMLElement) ||
+                !(refresh instanceof HTMLButtonElement) ||
+                !(submit instanceof HTMLButtonElement)) {
+
+                return;
+            }
+
+            // Store available times locally to avoid another API request
+            // whenever the owner changes the veterinarian.
+            const timesByVet = new Map();
+
+            let latestRequest = 0;
+
+            function showTimes(previous = "") {
+
+                time.replaceChildren(
+                    new Option("Select a time", "")
+                );
+
+                const times = timesByVet.get(vet.value) ?? [];
+
+                for (const start of times) {
+
+                    // Keep the clinic's local time.
+                    // The MVC controller performs the UTC conversion.
+                    const value = day.value + "T" + start;
+
+                    time.add(
+                        new Option(
+                            start,
+                            value,
+                            false,
+                            value === previous
+                        )
+                    );
+                }
+
+                time.disabled = times.length === 0;
+
+                submit.disabled = !time.value;
+            }
+
+            async function loadSlots(
+                previousVet = "",
+                previousSlot = "") {
+
+                const request = ++latestRequest;
+
+                // Clear outdated selections whenever a filter changes.
+                timesByVet.clear();
+
+                vet.replaceChildren(
                     new Option("Select a veterinarian", "")
                 );
 
-                veterinarianSelect.disabled = true;
+                vet.disabled = true;
 
-                if (!serviceId) {
-                    veterinarianStatus.textContent =
-                        "Select a clinic service first.";
+                showTimes();
+
+                refresh.hidden = true;
+
+                if (!pet.value ||
+                    !service.value ||
+                    !day.value ||
+                    !day.validity.valid) {
+
+                    message.textContent =
+                        "Choose a pet, service and date to see available times.";
 
                     return;
                 }
 
-                const endpoint = serviceSelect.dataset.veterinariansUrl;
+                // Build the REST API request using the selected filters.
+                const url = new URL(endpoint, window.location.origin);
 
-                if (!endpoint) {
-                    veterinarianStatus.textContent =
-                        "Could not load veterinarians.";
+                url.searchParams.set("petId", pet.value);
 
-                    return;
-                }
+                url.searchParams.set("clinicServiceId", service.value);
 
-                veterinarianStatus.textContent =
-                    "Loading veterinarians…";
+                url.searchParams.set("date", day.value);
+
+                message.textContent = "Checking availability…";
 
                 try {
-                    const url = new URL(endpoint, window.location.origin);
-
-                    url.searchParams.set("clinicServiceId", serviceId);
 
                     const response = await fetch(url, {
                         headers: {
                             "Accept": "application/json"
-                        }
+                        },
+                        cache: "no-store"
                     });
 
-                    if (!response.ok) {
-                        throw new Error("Could not load veterinarians.");
-                    }
-
-                    const veterinarians = await response.json();
-
-                    // Prevent older responses from replacing newer results.
-                    if (requestId !== latestRequest) {
+                    // Ignore older responses when the user changes filters quickly.
+                    if (request !== latestRequest) {
                         return;
                     }
 
-                    for (const veterinarian of veterinarians) {
-                        veterinarianSelect.add(
+                    if (!response.ok || response.redirected) {
+
+                        if (response.status === 401 || response.redirected) {
+
+                            message.textContent =
+                                "Please sign in again.";
+
+                        } else if (response.status === 403) {
+
+                            message.textContent =
+                                "An owner account is required.";
+
+                        } else if (response.status === 404) {
+
+                            message.textContent =
+                                "The pet or service is no longer available.";
+
+                        } else if (response.status === 400) {
+
+                            message.textContent =
+                                "Select a valid date that is not in the past.";
+
+                        } else {
+
+                            message.textContent =
+                                "Could not load availability. Please try again.";
+                        }
+
+                        return;
+                    }
+
+                    const data = await response.json();
+
+                    if (request !== latestRequest) {
+                        return;
+                    }
+
+                    // Populate the veterinarian dropdown using the API response.
+                    for (const item of data.veterinarians) {
+
+                        if (!item.availableTimes.length) {
+                            continue;
+                        }
+
+                        timesByVet.set(
+                            item.veterinarianId,
+                            item.availableTimes
+                        );
+
+                        vet.add(
                             new Option(
-                                veterinarian.text,
-                                veterinarian.value
+                                item.veterinarianName,
+                                item.veterinarianId
                             )
                         );
                     }
 
-                    veterinarianSelect.disabled =
-                        veterinarians.length === 0;
+                    // Present the service price and duration returned by the API.
+                    const price = data.price === 0
+                        ? "Free"
+                        : data.price.toFixed(2) + " TRY";
 
-                    veterinarianStatus.textContent =
-                        veterinarians.length === 0
-                            ? "No veterinarians offer this service."
-                            : "";
+                    const summary =
+                        data.durationMinutes + " min · " + price;
 
-                } catch {
+                    vet.disabled = timesByVet.size === 0;
 
-                    if (requestId !== latestRequest) {
+                    if (vet.disabled) {
+
+                        message.textContent =
+                            summary + " · No times available. Choose another date.";
+
                         return;
                     }
 
-                    veterinarianStatus.textContent =
-                        "Could not load veterinarians. Select the service again to retry.";
+                    // Restore the previous veterinarian only if still available.
+                    if (timesByVet.has(previousVet)) {
+                        vet.value = previousVet;
+                    }
+
+                    showTimes(previousSlot);
+
+                    // Never replace an unavailable appointment time automatically.
+                    message.textContent = previousSlot && !time.value
+                        ? summary +
+                        " · The requested time is no longer available. Please choose again."
+                        : summary;
+
+                } catch {
+
+                    if (request === latestRequest) {
+
+                        message.textContent =
+                            "Could not load availability. Please try again.";
+                    }
+
+                } finally {
+
+                    if (request === latestRequest) {
+                        refresh.hidden = false;
+                    }
+                }
+            }
+
+            // Reload availability when the pet, service or date changes.
+            for (const field of [pet, service, day]) {
+
+                field.addEventListener("change", () => loadSlots());
+            }
+
+            // Changing the veterinarian only requires updating the time options.
+            vet.addEventListener("change", () => showTimes());
+
+            time.addEventListener("change", () => {
+
+                submit.disabled = !time.value;
+            });
+
+            // Allow the owner to manually request updated availability.
+            refresh.addEventListener("click", () => {
+
+                loadSlots(vet.value, time.value);
+            });
+
+            // Prevent submission until a veterinarian and time are selected.
+            form.addEventListener("submit", event => {
+
+                if (submit.disabled || !vet.value || !time.value) {
+                    event.preventDefault();
                 }
             });
-        }
+
+            // Restore valid selections after server-side validation errors.
+            loadSlots(
+                form.dataset.previousVet,
+                form.dataset.previousSlot
+            );
+
+        })();
     </script>
 }

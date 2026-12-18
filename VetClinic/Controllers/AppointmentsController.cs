@@ -111,25 +111,7 @@ namespace VetClinic.Controllers
             return View(appointments.Select(ToListItemViewModel).ToList());
         }
 
-        [HttpGet]
-        [Authorize(Roles = "Owner")]
-        public async Task<IActionResult> VeterinariansForService([FromQuery] int clinicServiceId)
-        {
-            if (clinicServiceId <= 0)
-            {
-                return BadRequest();
-            }
 
-            var veterinarians = await _appointmentService
-                .ListVeterinarianOptionsAsync(clinicServiceId);
-
-            // The dropdown only needs each veterinarian's ID and display name.
-            return Json(veterinarians.Select(v => new
-            {
-                value = v.Id,
-                text = v.Name
-            }));
-        }
 
         [HttpPost]
         [Authorize(Roles = "Owner")]
@@ -162,9 +144,13 @@ namespace VetClinic.Controllers
             return RedirectToAction(nameof(MyAppointments));
         }
 
-        private async Task PopulateOptionsAsync(AppointmentCreateViewModel model, string ownerId)
+        private async Task PopulateOptionsAsync(
+            AppointmentCreateViewModel model,
+            string ownerId)
         {
+            // Load only the active pets belonging to the authenticated owner.
             var pets = await _appointmentService.ListPetOptionsAsync(ownerId);
+
             model.PetOptions = pets
                 .Select(p => new SelectListItem
                 {
@@ -173,7 +159,10 @@ namespace VetClinic.Controllers
                 })
                 .ToList();
 
-            var clinicServices = await _appointmentService.ListClinicServiceOptionsAsync();
+            // Veterinarians and available times are loaded through the REST API.
+            var clinicServices = await _appointmentService
+                .ListClinicServiceOptionsAsync();
+
             model.ClinicServiceOptions = clinicServices
                 .Select(s => new SelectListItem
                 {
@@ -181,22 +170,6 @@ namespace VetClinic.Controllers
                     Text = s.Name
                 })
                 .ToList();
-
-            // On the first visit this list is empty. After a validation error,
-            // rebuild it for the service the owner selected.
-            if (model.ClinicServiceId is int clinicServiceId)
-            {
-                var veterinarians = await _appointmentService
-                    .ListVeterinarianOptionsAsync(clinicServiceId);
-
-                model.VeterinarianOptions = veterinarians
-                    .Select(v => new SelectListItem
-                    {
-                        Value = v.Id,
-                        Text = v.Name
-                    })
-                    .ToList();
-            }
         }
 
         [HttpGet]

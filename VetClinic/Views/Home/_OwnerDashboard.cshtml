@@ -1,37 +1,66 @@
 ﻿@model HomeViewModel
 
-<section class="rounded-4 p-4 p-md-5 mb-5"
-         style="background-color: var(--clinic-primary);">
+<section class="public-hero mb-5" aria-labelledby="owner-heading">
 
-    <h1 class="h2 fw-bold text-white mb-3">
-        Welcome to VetClinic
-    </h1>
+    <div class="row align-items-center g-0">
 
-    <p class="mb-4" style="color: #DCE9EF;">
-        Manage your pets, check their vaccination records
-        and schedule their next appointment.
-    </p>
+        <div class="col-lg-6">
 
-    @* Quick access to the owner's most common actions. *@
-    <div class="d-flex flex-wrap gap-3">
+            <div class="public-hero-content">
 
-        <a asp-controller="Appointments"
-           asp-action="Create"
-           class="btn btn-clinic-action px-4">
-            Book appointment
-        </a>
+                <span class="public-eyebrow">
+                    PET OWNER
+                </span>
 
-        <a asp-controller="Pets"
-           asp-action="Index"
-           class="btn btn-outline-light px-4">
-            My pets
-        </a>
+                <h1 id="owner-heading" class="public-hero-title">
+                    Welcome to
+                    <span>VetClinic.</span>
+                </h1>
 
-        <a asp-controller="Pets"
-           asp-action="Create"
-           class="btn btn-outline-light px-4">
-            Register a pet
-        </a>
+                <p class="public-hero-description">
+                    Manage your pets, check their vaccination records
+                    and schedule their next appointment.
+                </p>
+
+                @* Quick access to the owner's most common actions. *@
+                <div class="d-flex flex-wrap gap-3">
+
+                    <a asp-controller="Appointments"
+                       asp-action="Create"
+                       class="btn btn-clinic-action px-4 py-3">
+                        Book appointment
+                    </a>
+
+                    <a asp-controller="Pets"
+                       asp-action="Index"
+                       class="btn btn-outline-primary px-4 py-3">
+                        My pets
+                    </a>
+
+                    <a asp-controller="Pets"
+                       asp-action="Create"
+                       class="btn btn-outline-primary px-4 py-3">
+                        Register a pet
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-6">
+
+            <div class="public-hero-image">
+
+                <img src="~/images/veterinarian-dog.jpg"
+                     asp-append-version="true"
+                     alt="Veterinarian examining a dog"
+                     fetchpriority="high" />
+
+            </div>
+
+        </div>
 
     </div>
 

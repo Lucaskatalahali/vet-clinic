@@ -13,6 +13,7 @@ namespace VetClinic.ViewModels
         [Display(Name = "Clinic service")]
         public int? ClinicServiceId { get; set; }
 
+        // The selected veterinarian is provided by the availability API.
         [Required(ErrorMessage = "Select a veterinarian.")]
         [Display(Name = "Veterinarian")]
         public string? VeterinarianId { get; set; }
@@ -26,9 +27,9 @@ namespace VetClinic.ViewModels
         [Display(Name = "Note (optional)")]
         public string? OwnerNote { get; set; }
 
-        // Reload these options whenever the controller displays the form after a validation error.
+        // Reload these options whenever the controller redisplays the form.
         public List<SelectListItem> PetOptions { get; set; } = [];
+
         public List<SelectListItem> ClinicServiceOptions { get; set; } = [];
-        public List<SelectListItem> VeterinarianOptions { get; set; } = [];
     }
 }
