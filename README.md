@@ -578,20 +578,119 @@ Keep database passwords, authentication tokens and private configuration values 
 
 ## 14. Project Structure
 
-| Path in the web project | Purpose |
-| --- | --- |
-| `Program.cs` | Application startup, dependency registration and endpoint configuration |
-| `Areas/Identity/` | Custom Identity pages |
-| `Controllers/` | MVC actions and HTTP API endpoints |
-| `Data/AppDbContext.cs` | EF Core context and database mappings |
-| `Dtos/` | Data exchanged between services and callers |
-| `Mcp/Tools/` | MCP tool definitions |
-| `Migrations/` | Database schema history |
-| `Models/` | Domain entities and enumerations |
-| `Services/` | Business rules and queries |
-| `ViewModels/` | Form inputs, validation and page-specific data |
-| `Views/` and `wwwroot/` | Razor pages and partials, styles, scripts and images |
+The project is organised into separate directories according to their responsibilities, following the ASP.NET Core MVC architectural pattern.
 
+```text
+vet-clinic/
+│
+├── VetClinic/
+│   │
+│   ├── Areas/
+│   │   └── Identity/
+│   │       └── Pages/
+│   │           └── Account/
+│   │
+│   ├── Controllers/
+│   │   ├── Api/
+│   │   │   └── AppointmentSlotsController.cs
+│   │   ├── AppointmentsController.cs
+│   │   ├── ClinicOpeningHoursController.cs
+│   │   ├── ClinicServicesController.cs
+│   │   ├── HomeController.cs
+│   │   ├── McpAuthController.cs
+│   │   ├── PetsController.cs
+│   │   ├── SpeciesController.cs
+│   │   ├── SpecialtiesController.cs
+│   │   ├── VaccinationRecordsController.cs
+│   │   ├── VaccinesController.cs
+│   │   ├── VeterinarianAvailabilityController.cs
+│   │   └── VeterinariansController.cs
+│   │
+│   ├── Data/
+│   │   └── AppDbContext.cs
+│   │
+│   ├── Dtos/
+│   │
+│   ├── Mcp/
+│   │   └── Tools/
+│   │       ├── AppointmentTools.cs
+│   │       └── VaccinationTools.cs
+│   │
+│   ├── Migrations/
+│   │
+│   ├── Models/
+│   │   ├── Enums/
+│   │   │   └── AppointmentStatus.cs
+│   │   ├── Appointment.cs
+│   │   ├── ClinicOpeningHours.cs
+│   │   ├── ClinicService.cs
+│   │   ├── ErrorViewModel.cs
+│   │   ├── Pet.cs
+│   │   ├── Species.cs
+│   │   ├── Specialty.cs
+│   │   ├── User.cs
+│   │   ├── VaccinationRecord.cs
+│   │   ├── Vaccine.cs
+│   │   ├── Veterinarian.cs
+│   │   └── VeterinarianAvailability.cs
+│   │
+│   ├── Properties/
+│   │   └── launchSettings.json
+│   │
+│   ├── Screenshots/
+│   │
+│   ├── Services/
+│   │   ├── AppointmentService.cs
+│   │   ├── ClinicScheduleRules.cs
+│   │   ├── DashboardService.cs
+│   │   ├── VaccinationService.cs
+│   │   └── VeterinarianService.cs
+│   │
+│   ├── ViewModels/
+│   │
+│   ├── Views/
+│   │   ├── Appointments/
+│   │   ├── ClinicOpeningHours/
+│   │   ├── ClinicServices/
+│   │   ├── Home/
+│   │   │   ├── Index.cshtml
+│   │   │   ├── _AdminDashboard.cshtml
+│   │   │   ├── _AppointmentTable.cshtml
+│   │   │   ├── _OwnerDashboard.cshtml
+│   │   │   ├── _PublicHome.cshtml
+│   │   │   └── _VeterinarianDashboard.cshtml
+│   │   ├── Pets/
+│   │   ├── Shared/
+│   │   │   ├── _Layout.cshtml
+│   │   │   ├── _LoginPartial.cshtml
+│   │   │   └── _ValidationScriptsPartial.cshtml
+│   │   ├── Species/
+│   │   ├── Specialties/
+│   │   ├── VaccinationRecords/
+│   │   ├── Vaccines/
+│   │   ├── VeterinarianAvailability/
+│   │   ├── Veterinarians/
+│   │   ├── _ViewImports.cshtml
+│   │   └── _ViewStart.cshtml
+│   │
+│   ├── wwwroot/
+│   │   ├── css/
+│   │   ├── images/
+│   │   ├── js/
+│   │   └── lib/
+│   │
+│   ├── appsettings.json
+│   ├── appsettings.Development.json
+│   ├── Program.cs
+│   └── VetClinic.csproj
+│
+├── .gitignore
+└── README.md
+```
+
+The directory structure above highlights the main components of the application. Individual DTOs, ViewModels, migration files and additional Razor views have been omitted for readability.
+
+The separation of responsibilities facilitates code maintenance, improves organisation and allows business logic to be reused across MVC controllers, REST API endpoints and MCP tools.
 ## 15. Installation and Configuration
 
 Install the .NET 10 SDK, PostgreSQL, Git and the EF Core CLI. Node.js and npm are needed for MCP Inspector. If the EF CLI is missing, install it with `dotnet tool install --global dotnet-ef --version "10.*"`.
