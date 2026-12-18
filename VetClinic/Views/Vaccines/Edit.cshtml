@@ -2,39 +2,136 @@
 
 @{
     ViewData["Title"] = "Edit vaccine";
+
     var vaccineId = ViewContext.RouteData.Values["id"]?.ToString();
 }
 
-<section class="py-3" style="max-width: 32rem;">
-    <h1 class="h3 fw-semibold mb-4" style="color: #2E4A62;">
-        @ViewData["Title"]
-    </h1>
+<section class="booking-page" aria-labelledby="vaccine-edit-heading">
 
-    <form asp-action="Edit" asp-route-id="@vaccineId" method="post">
-        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <a asp-action="Index" class="pet-back-link">
+        &larr; Back to vaccines
+    </a>
 
-        <div class="mb-3">
-            <label asp-for="Name" class="form-label fw-semibold"></label>
-            <input asp-for="Name"
-                   class="form-control"
-                   maxlength="100"
-                   aria-describedby="name-error" />
-            <span asp-validation-for="Name" id="name-error" class="text-danger small"></span>
+    <header class="booking-header">
+
+        <div class="booking-icon" aria-hidden="true">
+
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="28"
+                 height="28"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1
+                1-4 12.5-12.5z" />
+                <path d="m15 5 3 3" />
+            </svg>
+
         </div>
 
-        <div class="form-check mb-4">
-            <input asp-for="IsActive" class="form-check-input" />
-            <label asp-for="IsActive" class="form-check-label"></label>
+        <div>
+            <h1 id="vaccine-edit-heading" class="booking-title">
+                Edit vaccine
+            </h1>
+
+            <p class="booking-description">
+                Update vaccine information and availability.
+            </p>
         </div>
 
-        <div class="d-flex gap-2">
-            <button type="submit" class="btn text-white" style="background-color: #2E4A62;">
-                Save changes
-            </button>
+    </header>
 
-            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
-        </div>
-    </form>
+    <div class="clinic-panel booking-panel">
+
+        <form asp-action="Edit"
+              asp-route-id="@vaccineId"
+              method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"
+                 role="alert">
+            </div>
+
+            <h2 class="vet-section-title">
+                Vaccine information
+            </h2>
+
+            <div class="mb-4">
+
+                <label asp-for="Name" class="form-label">
+                    Vaccine name
+                </label>
+
+                <input asp-for="Name"
+                       class="form-control"
+                       maxlength="100"
+                       placeholder="Enter the vaccine name"
+                       aria-describedby="name-error" />
+
+                <span asp-validation-for="Name"
+                      id="name-error"
+                      class="text-danger small">
+                </span>
+
+            </div>
+
+            <div class="border-top mt-4 pt-4">
+
+                <h2 class="vet-section-title">
+                    Vaccine settings
+                </h2>
+
+                @* Deactivation prevents new administrations while
+                   preserving existing vaccination records. *@
+                <div class="management-setting">
+
+                    <div class="form-check form-switch">
+
+                        <input asp-for="IsActive"
+                               class="form-check-input"
+                               role="switch"
+                               aria-describedby="vaccine-status-help" />
+
+                        <label asp-for="IsActive"
+                               class="form-check-label">
+                            Active vaccine
+                        </label>
+
+                    </div>
+
+                    <p id="vaccine-status-help"
+                       class="management-setting-description">
+                        Active vaccines are available when recording
+                        new vaccinations. Deactivating a vaccine
+                        preserves existing vaccination history.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="booking-actions mt-4">
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary px-4">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="btn btn-clinic-primary px-4">
+                    Save changes
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
 </section>
 
 @section Scripts {

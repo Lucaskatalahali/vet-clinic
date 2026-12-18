@@ -1,65 +1,126 @@
-﻿@model IReadOnlyList<Vaccine>
+﻿@model IReadOnlyList<VaccineListItemViewModel>
 
 @{
     ViewData["Title"] = "Vaccines";
 }
 
-<section class="py-3" aria-labelledby="vaccines-heading">
-    <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-        <h1 id="vaccines-heading" class="h3 fw-semibold mb-0" style="color: #2E4A62;">
-            @ViewData["Title"]
-        </h1>
+<section class="management-page" aria-labelledby="vaccines-heading">
+
+    <header class="management-header">
+
+        <div>
+            <h1 id="vaccines-heading" class="management-title">
+                Vaccines
+            </h1>
+
+            <p class="management-description">
+                Manage the vaccines available for administration at the clinic.
+            </p>
+        </div>
 
         <a asp-action="Create"
-           class="btn text-white"
-           style="background-color: #2E4A62;">
-            Add vaccine
+           class="btn btn-clinic-primary px-4">
+            + Add vaccine
         </a>
+
     </header>
 
     @if (Model.Count == 0)
     {
-        <p class="text-secondary">No vaccines have been added yet.</p>
+        <div class="clinic-panel management-empty">
+
+            <h2 class="h5 fw-semibold">
+                No vaccines registered
+            </h2>
+
+            <p class="text-secondary mb-0">
+                Add your first vaccine to make it available
+                during vaccination appointments.
+            </p>
+
+        </div>
     }
     else
     {
-        <div class="table-responsive">
-            <table class="table table-hover align-middle" aria-labelledby="vaccines-heading">
-                <thead>
-                    <tr>
-                        <th scope="col">Vaccine name</th>
-                        <th scope="col">Status</th>
-                        <th scope="col" class="text-end">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var vaccine in Model)
-                    {
+        <div class="clinic-panel management-table-panel">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle management-table mb-0"
+                       aria-labelledby="vaccines-heading">
+
+                    <thead>
                         <tr>
-                            <th scope="row" class="fw-semibold">@vaccine.Name</th>
-                            <td>
-                                @* Inactive vaccines remain in the catalog to preserve vaccination history. *@
-                                @if (vaccine.IsActive)
-                                {
-                                    <span class="badge rounded-pill bg-success">Active</span>
-                                }
-                                else
-                                {
-                                    <span class="badge rounded-pill bg-secondary">Inactive</span>
-                                }
-                            </td>
-                            <td class="text-end">
-                                <a asp-action="Edit"
-                                   asp-route-id="@vaccine.Id"
-                                   class="btn btn-outline-primary btn-sm"
-                                   aria-label="Edit @vaccine.Name">
-                                    Edit
-                                </a>
-                            </td>
+                            <th scope="col">Vaccine name</th>
+                            <th scope="col">Status</th>
+                            <th scope="col" class="text-end">Actions</th>
                         </tr>
-                    }
-                </tbody>
-            </table>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var vaccine in Model)
+                        {
+                            <tr>
+
+                                <th scope="row" class="management-item-name">
+                                    @vaccine.Name
+                                </th>
+
+                                <td>
+
+                                    @* Inactive vaccines remain in the catalog
+                                       to preserve vaccination history. *@
+                                    <span class="management-status
+                                        @(vaccine.IsActive
+                                            ? "management-active"
+                                            : "management-inactive")">
+
+                                        @(vaccine.IsActive ? "Active" : "Inactive")
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <div class="management-actions">
+
+                                        <a asp-action="Edit"
+                                           asp-route-id="@vaccine.Id"
+                                           class="btn btn-management-edit btn-sm"
+                                           aria-label="Edit @vaccine.Name">
+                                            Edit
+                                        </a>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <footer class="management-table-footer flex-wrap gap-2">
+
+                <span>
+                    Total vaccines:
+                    <strong>@Model.Count</strong>
+                </span>
+
+                <span>
+                    Active vaccines:
+                    <strong>@Model.Count(v => v.IsActive)</strong>
+                </span>
+
+            </footer>
+
         </div>
     }
+
 </section>

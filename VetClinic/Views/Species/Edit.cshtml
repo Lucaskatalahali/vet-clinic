@@ -2,44 +2,142 @@
 
 @{
     ViewData["Title"] = "Edit species";
+
     var speciesId = ViewContext.RouteData.Values["id"];
 }
 
-<section class="mx-auto py-3" style="max-width: 48rem;" aria-labelledby="edit-species-title">
-    <h1 id="edit-species-title" class="h2 mb-4" style="color: var(--clinic-primary);">
-        Edit species
-    </h1>
+<section class="booking-page" aria-labelledby="species-edit-heading">
 
-    <dl class="mb-3">
-        <dt>Species name</dt>
-        <dd>@Model.Name</dd>
-    </dl>
+    <a asp-action="Index" class="pet-back-link">
+        &larr; Back to species
+    </a>
 
-    <form asp-action="Edit" asp-route-id="@speciesId" method="post">
-        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <header class="booking-header">
 
-        <div class="form-check mb-4">
-            <input asp-for="IsActive"
-                   class="form-check-input"
-                   aria-describedby="species-status-help" />
-            <label asp-for="IsActive" class="form-check-label">Active</label>
-            <div id="species-status-help" class="form-text">
-                Active species can be selected when registering a pet.
+        <div class="booking-icon" aria-hidden="true">
+
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="28"
+                 height="28"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1
+                1-4 12.5-12.5z" />
+                <path d="m15 5 3 3" />
+            </svg>
+
+        </div>
+
+        <div>
+            <h1 id="species-edit-heading" class="booking-title">
+                Edit species
+            </h1>
+
+            <p class="booking-description">
+                Manage the availability of this species for pet registration.
+            </p>
+        </div>
+
+    </header>
+
+    <div class="clinic-panel booking-panel">
+
+        <form asp-action="Edit"
+              asp-route-id="@speciesId"
+              method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"
+                 role="alert">
             </div>
-            <span asp-validation-for="IsActive" class="text-danger small"></span>
-        </div>
 
-        <div class="d-flex align-items-center gap-3">
-            <button type="submit"
-                    class="btn btn-primary"
-                    style="--bs-btn-bg: var(--clinic-primary);
-                --bs-btn-border-color: var(--clinic-primary);
-                --bs-btn-hover-bg: #233b50;
-                --bs-btn-hover-border-color: #233b50;">
-                Save changes
-            </button>
+            <h2 class="vet-section-title">
+                Species information
+            </h2>
 
-            <a asp-action="Index" style="color: var(--clinic-primary);">Cancel</a>
-        </div>
-    </form>
+            @* The species name is read-only and is not submitted by the form. *@
+            <div class="mb-4">
+
+                <label for="species-name" class="form-label">
+                    Species name
+                </label>
+
+                <input id="species-name"
+                       type="text"
+                       value="@Model.Name"
+                       class="form-control bg-light"
+                       disabled />
+
+                <div class="form-text">
+                    The species name cannot be changed after registration.
+                </div>
+
+            </div>
+
+            <div class="border-top mt-4 pt-4">
+
+                <h2 class="vet-section-title">
+                    Species settings
+                </h2>
+
+                @* Deactivation prevents this species from being selected
+                   during new pet registrations. *@
+                <div class="management-setting">
+
+                    <div class="form-check form-switch">
+
+                        <input asp-for="IsActive"
+                               class="form-check-input"
+                               role="switch"
+                               aria-describedby="species-status-help" />
+
+                        <label asp-for="IsActive"
+                               class="form-check-label">
+                            Active species
+                        </label>
+
+                    </div>
+
+                    <p id="species-status-help"
+                       class="management-setting-description">
+                        Active species can be selected when registering
+                        a pet. Deactivating a species preserves existing
+                        pet records.
+                    </p>
+
+                    <span asp-validation-for="IsActive"
+                          class="text-danger small">
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="booking-actions mt-4">
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary px-4">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="btn btn-clinic-primary px-4">
+                    Save changes
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
 </section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

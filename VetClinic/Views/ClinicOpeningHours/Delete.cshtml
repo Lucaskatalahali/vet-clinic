@@ -1,29 +1,121 @@
-﻿@model ClinicOpeningHours
+﻿@model ClinicOpeningHoursListItemViewModel
 
 @{
     ViewData["Title"] = "Delete opening hours";
+
     var openingTime = Model.StartTime.ToString("HH:mm");
     var closingTime = Model.EndTime.ToString("HH:mm");
 }
 
-<section class="py-3" style="max-width: 36rem;" aria-labelledby="delete-hours-heading">
-    <h1 id="delete-hours-heading" class="h3 fw-semibold mb-3" style="color: #2E4A62;">
-        @ViewData["Title"]
-    </h1>
+<section class="pet-delete-page" aria-labelledby="delete-hours-heading">
 
-    <p class="mb-4">
-        Permanently delete the <strong>@Model.DayOfWeek</strong> opening interval
-        from <strong>@openingTime</strong> to <strong>@closingTime</strong>?
-    </p>
+    <a asp-action="Index" class="pet-back-link">
+        &larr; Back to opening hours
+    </a>
 
-    @* Delete by interval ID because the same weekday can have several opening intervals. *@
-    <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
-        <div asp-validation-summary="ModelOnly"
-             class="text-danger"
-             role="alert"></div>
-        <div class="d-flex flex-wrap gap-2">
-            <button type="submit" class="btn btn-danger">Delete interval</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    <div class="clinic-panel pet-delete-panel">
+
+        <header class="pet-delete-header">
+
+            <div class="pet-delete-icon" aria-hidden="true">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="32"
+                     height="32"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <rect x="3" y="5" width="18" height="16" rx="2" />
+                    <path d="M16 3v4" />
+                    <path d="M8 3v4" />
+                    <path d="M3 10h18" />
+                    <path d="M10 14l4 4" />
+                    <path d="M14 14l-4 4" />
+                </svg>
+
+            </div>
+
+            <h1 id="delete-hours-heading" class="pet-delete-title">
+                Delete opening hours?
+            </h1>
+
+            <p class="pet-delete-description">
+                Review the opening interval before confirming removal.
+            </p>
+
+        </header>
+
+        @* Identify the exact interval selected for deletion. *@
+        <dl class="pet-card-information">
+
+            <div class="pet-information-row">
+                <dt>Day of the week</dt>
+                <dd>@Model.DayOfWeek</dd>
+            </div>
+
+            <div class="pet-information-row">
+                <dt>Opening time</dt>
+                <dd>@openingTime</dd>
+            </div>
+
+            <div class="pet-information-row">
+                <dt>Closing time</dt>
+                <dd>@closingTime</dd>
+            </div>
+
+        </dl>
+
+        <div class="alert alert-danger pet-delete-warning">
+
+            <h2 class="h6 fw-bold mb-3">
+                This action cannot be undone
+            </h2>
+
+            <p>
+                The opening interval on
+                <strong>@Model.DayOfWeek</strong>
+                from <strong>@openingTime</strong>
+                to <strong>@closingTime</strong>
+                will be permanently removed.
+            </p>
+
+            <p class="mb-0">
+                This interval cannot be removed if doing so would leave
+                existing veterinarian availability outside clinic opening hours.
+            </p>
+
         </div>
-    </form>
+
+        @* Delete by interval ID because a weekday can have multiple intervals. *@
+        <form asp-action="Delete"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            @* Display business rule errors that prevent deletion. *@
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mt-3"
+                 role="alert">
+            </div>
+
+            <div class="booking-actions mt-4">
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary px-4">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="btn btn-danger px-4">
+                    Delete interval
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
 </section>

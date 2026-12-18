@@ -4,40 +4,127 @@
     ViewData["Title"] = "Add species";
 }
 
-<section class="mx-auto py-3" style="max-width: 48rem;" aria-labelledby="create-species-title">
-    <h1 id="create-species-title" class="h2 mb-4" style="color: var(--clinic-primary);">
-        Add species
-    </h1>
+<section class="booking-page" aria-labelledby="species-create-heading">
 
-    <form asp-controller="Species" asp-action="Create" method="post">
-        <div asp-validation-summary="ModelOnly"
-             class="text-danger"
-             role="alert"></div>
+    <a asp-action="Index" class="pet-back-link">
+        &larr; Back to species
+    </a>
 
-        <div class="mb-3" style="max-width: 28rem;">
-            <label asp-for="Name" class="form-label fw-semibold"></label>
-            <input asp-for="Name"
-                   class="form-control"
-                   maxlength="100"
-                   aria-describedby="species-name-error" />
-            <span asp-validation-for="Name"
-                  id="species-name-error"
-                  class="text-danger small"></span>
+    <header class="booking-header">
+
+        <div class="booking-icon" aria-hidden="true">
+
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="28"
+                 height="28"
+                 viewBox="0 0 24 24"
+                 fill="currentColor">
+                <ellipse cx="5" cy="9" rx="2.2" ry="2.8" />
+                <ellipse cx="10" cy="5" rx="2.2" ry="2.8" />
+                <ellipse cx="16" cy="5.5" rx="2.2" ry="2.8" />
+                <ellipse cx="20" cy="10" rx="2.2" ry="2.8" />
+                <path d="M12 10C9 10 5 15 5 18
+                C5 21 8 22 12 20
+                C16 22 19 21 19 18
+                C19 15 15 10 12 10Z" />
+            </svg>
+
         </div>
 
-        <div class="d-flex align-items-center gap-3">
-            <button type="submit"
-                    class="btn btn-primary"
-                    style="--bs-btn-bg: var(--clinic-primary);
-                --bs-btn-border-color: var(--clinic-primary);
-                --bs-btn-hover-bg: #233b50;
-                --bs-btn-hover-border-color: #233b50;">
-                Save species
-            </button>
+        <div>
+            <h1 id="species-create-heading" class="booking-title">
+                Add species
+            </h1>
 
-            <a asp-action="Index" style="color: var(--clinic-primary);">Cancel</a>
+            <p class="booking-description">
+                Register a new animal species in the clinic.
+            </p>
         </div>
-    </form>
+
+    </header>
+
+    <div class="clinic-panel booking-panel">
+
+        <form asp-controller="Species"
+              asp-action="Create"
+              method="post">
+
+            @* Display validation errors returned by the controller. *@
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"
+                 role="alert">
+            </div>
+
+            <div class="mb-4">
+
+                <label asp-for="Name" class="form-label">
+                    Species name
+                </label>
+
+                <input asp-for="Name"
+                       class="form-control"
+                       maxlength="100"
+                       placeholder="Enter the species name"
+                       aria-describedby="species-name-error" />
+
+                <span asp-validation-for="Name"
+                      id="species-name-error"
+                      class="text-danger small">
+                </span>
+
+            </div>
+
+            @* Remind the administrator that species names cannot be edited. *@
+            <div class="booking-notice">
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="22"
+                     height="22"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     class="flex-shrink-0"
+                     aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 11v5" />
+                    <path d="M12 8h.01" />
+                </svg>
+
+                <div>
+                    <h2 class="h6 fw-semibold mb-2">
+                        Before registering
+                    </h2>
+
+                    <p class="mb-0">
+                        Make sure the species name is correct.
+                        Once registered, it cannot be renamed,
+                        but it can be deactivated or reactivated.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="booking-actions mt-4">
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary px-4">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="btn btn-clinic-primary px-4">
+                    Save species
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
 </section>
 
 @section Scripts {

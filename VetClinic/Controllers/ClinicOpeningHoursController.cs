@@ -26,10 +26,13 @@ namespace VetClinic.Controllers
                 .AsNoTracking()
                 .ToListAsync();
 
-            // Weekdays are stored as text. Sort the weekly schedule from Monday to Sunday.
+            // Weekdays are stored as text. Sort the schedule from Monday to Sunday.
             var model = openingHours
-                .OrderBy(h => h.DayOfWeek == DayOfWeek.Sunday ? 7 : (int)h.DayOfWeek)
+                .OrderBy(h => h.DayOfWeek == DayOfWeek.Sunday
+                    ? 7
+                    : (int)h.DayOfWeek)
                 .ThenBy(h => h.StartTime)
+                .Select(ToListItemViewModel)
                 .ToList();
 
             return View(model);
@@ -147,7 +150,8 @@ namespace VetClinic.Controllers
                 return NotFound();
             }
 
-            return View(openingHours);
+            // Display the selected interval without exposing the entity to the view.
+            return View(ToListItemViewModel(openingHours));
         }
 
         [HttpPost]
@@ -155,8 +159,10 @@ namespace VetClinic.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed([FromRoute] int id)
         {
-            await using var transaction = await _dbContext.Database.BeginTransactionAsync();
+            await using var transaction =
+                await _dbContext.Database.BeginTransactionAsync();
 
+            // Prevent concurrent modifications to the clinic's opening hours.
             await _dbContext.Database.ExecuteSqlRawAsync(
                 """LOCK TABLE "ClinicOpeningHours" IN SHARE ROW EXCLUSIVE MODE""");
 
@@ -171,16 +177,21 @@ namespace VetClinic.Controllers
             await _dbContext.SaveChangesAsync();
 
             // Check the remaining intervals before making the deletion permanent.
-            var conflict = await FindAvailabilityConflictAsync(openingHours.DayOfWeek);
+            var conflict = await FindAvailabilityConflictAsync(
+                openingHours.DayOfWeek);
 
             if (conflict is not null)
             {
                 await transaction.RollbackAsync();
+
                 ModelState.AddModelError(string.Empty, conflict);
-                return View(nameof(Delete), openingHours);
+
+                // Restore the confirmation view with the expected ViewModel.
+                return View(nameof(Delete), ToListItemViewModel(openingHours));
             }
 
             await transaction.CommitAsync();
+
             return RedirectToAction(nameof(Index));
         }
 
@@ -236,6 +247,18 @@ namespace VetClinic.Controllers
             }
 
             return null;
+        }
+
+        private static ClinicOpeningHoursListItemViewModel ToListItemViewModel(ClinicOpeningHours openingHours)
+        {
+            // Expose only the information required by the list and deletion views.
+            return new ClinicOpeningHoursListItemViewModel
+            {
+                Id = openingHours.Id,
+                DayOfWeek = openingHours.DayOfWeek,
+                StartTime = openingHours.StartTime,
+                EndTime = openingHours.EndTime
+            };
         }
     }
 }

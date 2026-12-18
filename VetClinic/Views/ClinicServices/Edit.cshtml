@@ -2,82 +2,114 @@
 
 @{
     ViewData["Title"] = "Edit clinic service";
+
     var serviceId = ViewContext.RouteData.Values["id"];
 }
 
-<div class="py-3" style="max-width: 38rem;">
-    <h1 class="h3 fw-semibold mb-4" style="color: #2E4A62;">
-        Edit clinic service
-    </h1>
+<section class="booking-page" aria-labelledby="service-edit-heading">
 
-    <form asp-action="Edit" asp-route-id="@serviceId" method="post">
-        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <a asp-action="Index" class="pet-back-link">
+        &larr; Back to clinic services
+    </a>
 
-        <div class="row g-3">
-            <div class="col-12">
-                <label asp-for="Name" class="form-label fw-semibold"></label>
-                <input asp-for="Name"
-                       class="form-control"
-                       maxlength="100"
-                       required
-                       aria-describedby="name-error" />
-                <span asp-validation-for="Name"
-                      id="name-error"
-                      class="text-danger small"></span>
-            </div>
+    <header class="booking-header">
 
-            <div class="col-sm-6">
-                <label asp-for="DurationMinutes" class="form-label fw-semibold"></label>
-                <input asp-for="DurationMinutes"
-                       type="number"
-                       class="form-control"
-                       min="1"
-                       max="1440"
-                       step="1"
-                       required
-                       aria-describedby="duration-error" />
-                <span asp-validation-for="DurationMinutes"
-                      id="duration-error"
-                      class="text-danger small"></span>
-            </div>
+        <div class="booking-icon" aria-hidden="true">
 
-            <div class="col-sm-6">
-                <label asp-for="Price" class="form-label fw-semibold"></label>
-                <input asp-for="Price"
-                       type="number"
-                       class="form-control"
-                       min="0"
-                       max="99999999.99"
-                       step="0.01"
-                       required
-                       aria-describedby="price-help price-error" />
-                <div id="price-help" class="form-text">
-                    Enter 0 for a free service.
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="28"
+                 height="28"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1
+                1-4 12.5-12.5z" />
+                <path d="m15 5 3 3" />
+            </svg>
+
+        </div>
+
+        <div>
+            <h1 id="service-edit-heading" class="booking-title">
+                Edit clinic service
+            </h1>
+
+            <p class="booking-description">
+                Update service information, pricing and availability.
+            </p>
+        </div>
+
+    </header>
+
+    <div class="clinic-panel booking-panel">
+
+        <form asp-action="Edit"
+              asp-route-id="@serviceId"
+              method="post">
+
+            <h2 class="vet-section-title">
+                Service information
+            </h2>
+
+            <partial name="_ClinicServiceForm" model="Model" />
+
+            <div class="border-top mt-4 pt-4">
+
+                <h2 class="vet-section-title">
+                    Service settings
+                </h2>
+
+                @* Deactivated services remain in appointment history. *@
+                <div class="management-setting">
+
+                    <div class="form-check form-switch">
+
+                        <input asp-for="IsActive"
+                               class="form-check-input"
+                               role="switch"
+                               aria-describedby="active-help" />
+
+                        <label asp-for="IsActive"
+                               class="form-check-label">
+                            Active service
+                        </label>
+
+                    </div>
+
+                    <p id="active-help"
+                       class="management-setting-description">
+                        Active services are available for new appointments.
+                        Deactivating a service preserves existing appointment
+                        history.
+                    </p>
+
                 </div>
-                <span asp-validation-for="Price"
-                      id="price-error"
-                      class="text-danger small"></span>
+
             </div>
-        </div>
 
-        <div class="form-check">
-            <input asp-for="IsActive" class="form-check-input" />
-            <label asp-for="IsActive" class="form-check-label"></label>
-        </div>
+            <div class="booking-actions mt-4">
 
-        <div class="d-flex flex-wrap gap-2 mt-4">
-            <button type="submit"
-                    class="btn px-3 text-white"
-                    style="background-color: #2E4A62;">
-                Save changes
-            </button>
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary px-4">
+                    Cancel
+                </a>
 
-            <a asp-action="Index" class="btn btn-outline-secondary px-3">
-                Cancel
-            </a>
-        </div>
-    </form>
-</div>
+                <button type="submit"
+                        class="btn btn-clinic-primary px-4">
+                    Save changes
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

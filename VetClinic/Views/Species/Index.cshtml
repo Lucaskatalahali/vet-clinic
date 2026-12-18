@@ -4,62 +4,121 @@
     ViewData["Title"] = "Species";
 }
 
-<section class="mx-auto py-3" style="max-width: 48rem;" aria-labelledby="species-title">
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-        <h1 id="species-title" class="h2 mb-0" style="color: var(--clinic-primary);">
-            Species
-        </h1>
+<section class="management-page" aria-labelledby="species-heading">
 
-        <a asp-controller="Species"
-           asp-action="Create"
-           class="btn btn-primary"
-           style="--bs-btn-bg: var(--clinic-primary);
-            --bs-btn-border-color: var(--clinic-primary);
-            --bs-btn-hover-bg: #233b50;
-            --bs-btn-hover-border-color: #233b50;">
-            Add species
+    <header class="management-header">
+
+        <div>
+            <h1 id="species-heading" class="management-title">
+                Species
+            </h1>
+
+            <p class="management-description">
+                Manage the animal species available for pet registration.
+            </p>
+        </div>
+
+        <a asp-action="Create"
+           class="btn btn-clinic-primary px-4">
+            + Add species
         </a>
-    </div>
 
-    @if (Model.Count > 0)
+    </header>
+
+    @if (Model.Count == 0)
     {
-        <table class="table align-middle">
-            <caption class="visually-hidden">Species and their current status</caption>
-            <thead>
-                <tr>
-                    <th scope="col">Name</th>
-                    <th scope="col" class="text-end">Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var species in Model)
-                {
-                    <tr>
-                        <th scope="row" class="fw-normal">
-                            <a asp-action="Edit" asp-route-id="@species.Id" style="color: var(--clinic-primary);">
-                                @species.Name
-                            </a>
-                        </th>
-                        <td class="text-end">
-                            @if (species.IsActive)
-                            {
-                                <span class="badge rounded-pill"
-                                      style="background-color: var(--clinic-secondary); color: #102a29;">
-                                    Active
-                                </span>
-                            }
-                            else
-                            {
-                                <span class="badge rounded-pill bg-secondary">Inactive</span>
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+        <div class="clinic-panel management-empty">
+
+            <h2 class="h5 fw-semibold">
+                No species registered
+            </h2>
+
+            <p class="text-secondary mb-0">
+                Add your first species to allow pet registration.
+            </p>
+
+        </div>
     }
     else
     {
-        <p class="text-muted mb-0">No species have been added yet.</p>
+        <div class="clinic-panel management-table-panel">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle management-table mb-0"
+                       aria-labelledby="species-heading">
+
+                    <thead>
+                        <tr>
+                            <th scope="col">Species name</th>
+                            <th scope="col">Status</th>
+                            <th scope="col" class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var species in Model)
+                        {
+                            <tr>
+
+                                <th scope="row" class="management-item-name">
+                                    @species.Name
+                                </th>
+
+                                <td>
+
+                                    @* Inactive species remain visible for administrative management. *@
+                                    <span class="management-status
+                                        @(species.IsActive
+    ? "management-active"
+    : "management-inactive")">
+
+                                        @(species.IsActive ? "Active" : "Inactive")
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <div class="management-actions">
+
+                                        <a asp-action="Edit"
+                                           asp-route-id="@species.Id"
+                                           class="btn btn-management-edit btn-sm"
+                                           aria-label="Edit the status of @species.Name">
+                                            Edit
+                                        </a>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <footer class="management-table-footer flex-wrap gap-2">
+
+                <span>
+                    Total species:
+                    <strong>@Model.Count</strong>
+                </span>
+
+                <span>
+                    Active species:
+                    <strong>@Model.Count(s => s.IsActive)</strong>
+                </span>
+
+            </footer>
+
+        </div>
     }
+
 </section>

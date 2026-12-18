@@ -2838,3 +2838,73 @@ textarea.form-control {
         font-size: 0.87rem;
     }
 }
+
+/* Service prices in administrative tables */
+
+.management-price {
+    color: var(--clinic-secondary-dark);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Administrative settings and switches */
+
+.management-setting {
+    padding: 20px 22px;
+    background-color: var(--clinic-background);
+    border: 1px solid var(--clinic-border);
+    border-radius: var(--clinic-radius);
+}
+
+    .management-setting .form-check {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding-left: 0;
+        margin-bottom: 0;
+    }
+
+    .management-setting .form-check-input {
+        width: 44px;
+        height: 23px;
+        min-height: 0;
+        flex-shrink: 0;
+        margin: 0;
+        cursor: pointer;
+        border-color: #AABBC3;
+    }
+
+        .management-setting .form-check-input:checked {
+            background-color: var(--clinic-secondary-dark);
+            border-color: var(--clinic-secondary-dark);
+        }
+
+        .management-setting .form-check-input:focus {
+            border-color: var(--clinic-secondary);
+            box-shadow: 0 0 0 0.2rem rgb(31 163 154 / 20%);
+        }
+
+    .management-setting .form-check-label {
+        color: var(--clinic-primary);
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+.management-setting-description {
+    color: var(--clinic-muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin: 10px 0 0 58px;
+}
+
+@media (max-width: 575.98px) {
+    .management-setting {
+        padding: 16px;
+    }
+
+    .management-setting-description {
+        margin-left: 0;
+        margin-top: 14px;
+    }
+}

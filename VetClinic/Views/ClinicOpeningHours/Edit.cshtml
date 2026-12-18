@@ -3,70 +3,80 @@
 @{
     ViewData["Title"] = "Edit opening hours";
 
-    // The route identifies the interval even when the admin changes its day or times.
+    // The interval ID remains unchanged when editing its day or times.
     var intervalId = ViewContext.RouteData.Values["id"]?.ToString();
 }
 
-<section class="py-3" style="max-width: 32rem;" aria-labelledby="opening-hours-heading">
-    <h1 id="opening-hours-heading" class="h3 fw-semibold mb-4" style="color: #2E4A62;">
-        @ViewData["Title"]
-    </h1>
+<section class="booking-page" aria-labelledby="opening-hours-heading">
 
-    <form asp-action="Edit" asp-route-id="@intervalId" method="post">
-        @* Overlap errors apply to the whole interval and appear in this summary. *@
-        <div asp-validation-summary="ModelOnly"
-             class="text-danger"
-             role="alert"></div>
+    <a asp-action="Index" class="pet-back-link">
+        &larr; Back to opening hours
+    </a>
 
-        <div class="mb-3">
-            <label asp-for="DayOfWeek" class="form-label fw-semibold"></label>
-            <select asp-for="DayOfWeek"
-                    asp-items="Html.GetEnumSelectList<DayOfWeek>()"
-                    class="form-select"
-                    aria-describedby="day-error">
-                <option value="">Select a day</option>
-            </select>
-            <span asp-validation-for="DayOfWeek"
-                  id="day-error"
-                  class="text-danger small"></span>
+    <header class="booking-header">
+
+        <div class="booking-icon" aria-hidden="true">
+
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="28"
+                 height="28"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1
+                1-4 12.5-12.5z" />
+                <path d="m15 5 3 3" />
+            </svg>
+
         </div>
 
-        <div class="row g-3 mb-4">
-            <div class="col-sm-6">
-                <label asp-for="StartTime" class="form-label fw-semibold"></label>
-                <input asp-for="StartTime"
-                       type="time"
-                       asp-format="{0:HH:mm}"
-                       class="form-control"
-                       aria-describedby="start-time-error" />
-                <span asp-validation-for="StartTime"
-                      id="start-time-error"
-                      class="text-danger small"></span>
+        <div>
+            <h1 id="opening-hours-heading" class="booking-title">
+                Edit opening hours
+            </h1>
+
+            <p class="booking-description">
+                Update an existing opening interval in the clinic's weekly schedule.
+            </p>
+        </div>
+
+    </header>
+
+    <div class="clinic-panel booking-panel">
+
+        <form asp-action="Edit"
+              asp-route-id="@intervalId"
+              method="post">
+
+            <h2 class="vet-section-title">
+                Opening interval
+            </h2>
+
+            @* Existing values are populated through the shared ViewModel. *@
+            <partial name="_OpeningHoursForm" model="Model" />
+
+            <div class="booking-actions mt-4">
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary px-4">
+                    Cancel
+                </a>
+
+                <button type="submit"
+                        class="btn btn-clinic-primary px-4">
+                    Save changes
+                </button>
+
             </div>
 
-            <div class="col-sm-6">
-                <label asp-for="EndTime" class="form-label fw-semibold"></label>
-                <input asp-for="EndTime"
-                       type="time"
-                       asp-format="{0:HH:mm}"
-                       class="form-control"
-                       aria-describedby="end-time-error" />
-                <span asp-validation-for="EndTime"
-                      id="end-time-error"
-                      class="text-danger small"></span>
-            </div>
-        </div>
+        </form>
 
-        <div class="d-flex gap-2">
-            <button type="submit"
-                    class="btn text-white"
-                    style="background-color: #2E4A62;">
-                Save changes
-            </button>
+    </div>
 
-            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
-        </div>
-    </form>
 </section>
 
 @section Scripts {

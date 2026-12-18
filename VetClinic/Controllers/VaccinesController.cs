@@ -21,9 +21,16 @@ namespace VetClinic.Controllers
         [HttpGet]
         public async Task<IActionResult> Index()
         {
+            // Include inactive vaccines so administrators can reactivate them.
             var vaccines = await _dbContext.Vaccines
                 .AsNoTracking()
                 .OrderBy(v => v.Name)
+                .Select(v => new VaccineListItemViewModel
+                {
+                    Id = v.Id,
+                    Name = v.Name,
+                    IsActive = v.IsActive
+                })
                 .ToListAsync();
 
             return View(vaccines);

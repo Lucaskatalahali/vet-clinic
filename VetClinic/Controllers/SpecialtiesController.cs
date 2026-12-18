@@ -126,9 +126,7 @@ namespace VetClinic.Controllers
         [HttpGet]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
-            var specialty = await _dbContext.Specialties
-                .AsNoTracking()
-                .SingleOrDefaultAsync(s => s.Id == id);
+            var specialty = await GetSpecialtyForDeletionAsync(id);
 
             if (specialty is null)
             {
@@ -155,9 +153,8 @@ namespace VetClinic.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            var specialty = await _dbContext.Specialties
-                .AsNoTracking()
-                .SingleOrDefaultAsync(s => s.Id == id);
+            // Distinguish a missing specialty from one still assigned to a veterinarian.
+            var specialty = await GetSpecialtyForDeletionAsync(id);
 
             if (specialty is null)
             {
@@ -169,6 +166,20 @@ namespace VetClinic.Controllers
                 "This specialty is assigned to a veterinarian and cannot be deleted.");
 
             return View(nameof(Delete), specialty);
+        }
+
+        private async Task<SpecialtyListItemViewModel?> GetSpecialtyForDeletionAsync(int id)
+        {
+            // Retrieve only the information required by the deletion confirmation view.
+            return await _dbContext.Specialties
+                .AsNoTracking()
+                .Where(s => s.Id == id)
+                .Select(s => new SpecialtyListItemViewModel
+                {
+                    Id = s.Id,
+                    Name = s.Name
+                })
+                .SingleOrDefaultAsync();
         }
 
         private static bool IsDuplicateSpecialtyName(DbUpdateException exception)
