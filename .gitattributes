@@ -1,1 +1,2 @@
-*/.cshtml linguist-documentation
+*.cshtml -linguist-detectable
+*.cs linguist-detectable
